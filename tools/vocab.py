@@ -74,6 +74,24 @@ MOVES = {
     "whip": {"seconds": 0.3, "what": "a very fast travel from the previous shot - surprise, comic snap"},
 }
 
+# SOUND (tools/sound.py, the RicksClips way). Names a card may use in "sfx": [{"on", "name"}], place "ambience", "music".
+SOUNDS = ["whoosh", "whoosh_long", "whoosh_fast", "swish", "ding", "chime", "bell", "triangle", "pop", "boing", "thud", "impact",
+          "boom", "explosion", "crack", "gunshot", "hammer", "stamp", "knock", "clink", "chain", "creak", "door", "splash", "drop",
+          "water", "paper", "pen", "rustle", "grab", "steps", "steps_snow", "steps_wood", "run", "march", "oof", "whoa", "gasp",
+          "cheer", "crowd", "applause", "engine", "plane", "train", "drumroll", "timpani", "cymbal", "stab", "clock", "flag"]
+BEDS = ["wind", "cold_wind", "birds", "night", "rain", "sea", "river", "jungle", "battle", "crowd", "room", "fire", "office", "none"]
+# one melody per film: mood -> key (MIDI of the tonic), mode, tempo, lead instrument, percussion, bass on root+fifth
+MUSIC_MOODS = {
+    "comic":   {"key": 58, "mode": "major", "bpm": 116, "lead": "glock", "perc": True, "bass_fifth": True},
+    "heroic":  {"key": 62, "mode": "major", "bpm": 104, "lead": "horn", "perc": True, "bass_fifth": True},
+    "warm":    {"key": 65, "mode": "major", "bpm": 84, "lead": "musicbox", "perc": False, "bass_fifth": False},
+    "tense":   {"key": 62, "mode": "minor", "bpm": 92, "lead": "pluck", "perc": True, "bass_fifth": False},
+    "sad":     {"key": 57, "mode": "minor", "bpm": 72, "lead": "vibes", "perc": False, "bass_fifth": False},
+    "mystery": {"key": 64, "mode": "minor", "bpm": 80, "lead": "vibes", "perc": False, "bass_fifth": True},
+    "march":   {"key": 58, "mode": "major", "bpm": 120, "lead": "fife", "perc": True, "bass_fifth": True},
+}
+MUSIC_SECTIONS = ["hook", "story", "low", "build", "silence", "hit", "payoff"]
+
 FX_KINDS = ["glint", "glow", "shine", "coin_glint", "spark", "dust_puff", "dust_hit", "smoke", "steam", "paper_flutter", "letter",
             "knock", "stamp", "hit", "clank", "kick", "sweat", "drop", "ink", "scream", "ring", "sound"]
 MOODS = ["warm_up", "warm_glow", "gold_wash", "cool_blue", "cold", "flash_red", "red", "spot_hero", "dark"]

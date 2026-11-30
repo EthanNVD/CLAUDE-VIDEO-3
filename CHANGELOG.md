@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-01 - sound the RicksClips way
+- `tools/sound.py` replaces the old synth/mixer: RicksClips sound kit (engine/templates/audio) for every sound; automatic SFX from the
+  baked film (camera flights, inserts, face and pose changes, walks, fx, kicks) + card sfx; ambience beds per place; one original
+  melody per film (moods, sections hook/story/low/build/silence/hit/payoff); voice gain only, -15 LUFS, -1.2 dBTP limiter.
+- Removed `tools/mix.py`, `tools/sfx_synth.py`, `assets/sfx/`. New `make.py mux`; `catalog/SOUNDS.md`; compile checks sound names.
+
 ## 2026-11-30 - first version
 - New repo for 3D-cartoon story videos in the Nguyễn Văn Kê / Ricks Clips style (code-drawn, no AI image/video).
 - Engine: RicksClips V1.1 three.js player + 2D character kit (CC BY 4.0), two small patches (`engine/PATCHES.md`):

@@ -13,7 +13,7 @@ Pictures of every item: `catalog/pictures/items_N.jpg`. Place fields are explain
 | `light` | see Lights |
 | `items` | list of items (below) |
 | `spots` | extra standing points `{"name": [x, y]}` (the stage spots always exist) |
-| `ambience`, `ambience_gain` | sound bed override (`playbook/07-sound-video.md`) |
+| `ambience` | sound bed override: `catalog/SOUNDS.md` |
 
 ## Lights (`place.light`, or a beat's `"light"`)
 | light | when |

@@ -6,9 +6,10 @@
   python tools/make.py projects/<slug> preview      pre-production check: every cast member + every place, as pictures
   python tools/make.py projects/<slug> cards        compile the beat cards (repeat until "ok": true, no warnings left)
   python tools/make.py projects/<slug> review [--beats 3,7-9]   3 frames per beat -> review/sheet_NN.jpg (look at all)
-  python tools/make.py projects/<slug> audio        voice + ambience + sfx -> work/mix.wav
+  python tools/make.py projects/<slug> audio        the RicksClips way: synthesized sfx on every action, beds, one melody -> work/mix.wav
   python tools/make.py projects/<slug> video [--workers N] [--scale 1] [--keep-frames]   -> out/<slug>.mp4
   python tools/make.py projects/<slug> status       what is done, what is next
+  python tools/make.py projects/<slug> mux          new work/mix.wav onto out/<slug>.mp4 (no picture render)
   python tools/make.py projects/<slug> still --beat N [--at 0.6]   one full-size frame of beat N -> out/still_bN.png (thumbnail base)
   python tools/make.py catalog                      rebuild catalog/vocab.json and the catalog pictures (after engine/kit changes)
 
@@ -387,7 +388,7 @@ def cmd_review(proj, beats_sel, renderer_want, scale):
 
 
 def cmd_audio(proj):
-    r = run([sys.executable, TOOLS / "mix.py", proj])
+    r = run([sys.executable, TOOLS / "sound.py", proj])
     line = (r.stdout.strip().splitlines() or ["{}"])[-1]
     try:
         res = json.loads(line)
@@ -401,7 +402,7 @@ def cmd_video(proj, renderer_want, workers, scale, keep):
     work = proj / "work"
     film = json.loads((work / "film.json").read_text(encoding="utf-8"))
     if not (work / "mix.wav").exists():
-        r = run([sys.executable, TOOLS / "mix.py", proj])
+        r = run([sys.executable, TOOLS / "sound.py", proj])
         if r.returncode:
             out({"ok": False, "error": "audio mix failed", "log": (r.stdout + r.stderr)[-1500:]}, 1)
     rend = pick_renderer(work, renderer_want)
@@ -428,6 +429,21 @@ def cmd_video(proj, renderer_want, workers, scale, keep):
     if not keep:
         shutil.rmtree(frames_dir, ignore_errors=True)
     out({"ok": True, "video": str(mp4), "renderer": rend, "frames": n, **rr, "next": "watch it whole once with sound; fix wrong beats (cards -> review --beats -> video)"})
+
+
+def cmd_mux(proj):
+    """put a new work/mix.wav on the finished video without rendering the picture again"""
+    proj = Path(proj).resolve()
+    mp4 = proj / "out" / f"{proj.name}.mp4"
+    if not mp4.exists() or not (proj / "work" / "mix.wav").exists():
+        out({"ok": False, "error": "needs out/<slug>.mp4 (video) and work/mix.wav (audio)"}, 1)
+    tmp = mp4.with_suffix(".tmp.mp4")
+    r = run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-i", proj / "work" / "mix.wav", "-map", "0:v:0", "-map", "1:a:0", "-af", "apad", "-shortest",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp])
+    if r.returncode:
+        out({"ok": False, "error": r.stderr[-1200:]}, 1)
+    tmp.replace(mp4)
+    out({"ok": True, "video": str(mp4)})
 
 
 def cmd_still(proj, beat, at, renderer_want):
@@ -516,6 +532,8 @@ def main():
         return cmd_video(proj, rend, int(opt("--workers", "0")), float(opt("--scale", "1")), "--keep-frames" in a)
     if cmd == "status":
         return cmd_status(proj)
+    if cmd == "mux":
+        return cmd_mux(proj)
     if cmd == "still":
         return cmd_still(proj, int(opt("--beat", "1")), float(opt("--at", "0.6")), rend)
     out({"ok": False, "error": f"unknown command '{cmd}'"}, 1)

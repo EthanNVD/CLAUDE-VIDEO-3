@@ -56,10 +56,10 @@ You never write JavaScript, coordinates of cameras, or frame numbers.
 | path | what |
 |---|---|
 | `playbook/` | the steps in detail, with examples and checklists |
-| `catalog/` | every name you may write in a card, with pictures: `CAST.md` (bodies, 509 outfits, hats, hair, 150 ready characters), `PLACES.md` (80 place items, grounds, backdrops, weather, lights), `ACTING.md` (58 poses, 144 faces), `CAMERA.md` (framings, moves, sides) |
+| `catalog/` | every name you may write in a card, with pictures: `CAST.md` (bodies, 509 outfits, hats, hair, 150 ready characters), `PLACES.md` (80 place items, grounds, backdrops, weather, lights), `ACTING.md` (58 poses, 144 faces), `CAMERA.md` (framings, moves, sides), `SOUNDS.md` (sounds, beds, music moods) |
 | `templates/` | `_film.json`, `understanding.md`, `STATUS.md` |
 | `projects/demo-christmas-truce/` | a complete small example (cards + review sheets) |
-| `tools/make.py` | the one command; `tools/compile.py` turns cards into the film; `tools/words.py` voice/SRT -> words; `tools/mix.py` sound |
+| `tools/make.py` | the one command; `tools/compile.py` turns cards into the film; `tools/words.py` voice/SRT -> words; `tools/sound.py` the soundtrack (RicksClips sound kit) |
 | `kit/story_kit.js` | the 3D place kit (items). Change it only by `playbook/09-extending.md` |
 | `engine/` | the renderer (three.js + 2D puppets, from RicksClips, CC BY 4.0 - see `ATTRIBUTION.md`). Do not edit; see `engine/PATCHES.md` |
 | `reference/` | sample videos and rule books of RicksClips, the old repo's YouTube/storytelling guides (read-only knowledge) |

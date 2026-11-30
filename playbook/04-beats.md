@@ -40,9 +40,11 @@ Each file is a JSON list of beats. A beat = one clause of the narration = one pi
 | `acts` | no | changes ON A WORD inside the beat (a face, a pose, a walk, a lip-synced line) |
 | `shots` | yes | 1-3 camera shots. The first starts at the cut; later ones land on their `on` word |
 | `fx` | no | a drawn effect on a word: `glint`, `glow`, `spark`, `dust_puff`, `smoke`, `steam`, `paper_flutter`, `stamp`, `knock`, `sweat`, `drop`, `scream`, `ring` ... |
-| `sfx` | no | a sound on a word: `{"on": "...", "name": "<id in assets/sfx>", "seconds": 1.5 (for loops), "gain": -3}` |
+| `sfx` | no | a sound on a word: `{"on": "...", "name": "<sound>", "seconds": 1.5 (for long sounds), "gain": -3}` - names in `catalog/SOUNDS.md`. Whooshes, dings, pops, steps and contact sounds are added automatically; write only what the picture alone does not sound (an explosion, a door, a crowd, a bell). |
+| `music` | no | the film's melody for this beat: `low` (the low point), `build`, `silence`, `hit`, `hook`, `payoff` (`catalog/SOUNDS.md`) |
 | `mood` | no | a colour wash at the cut: `warm_up`, `warm_glow`, `gold_wash`, `cool_blue`, `cold`, `flash_red`, `spot_hero`, `dark` |
 | `kick` | no | a word (or list of words) where the camera shakes (impact, explosion, slam) |
+| `chapter` | no | the title of a YouTube chapter that starts on this beat (horizontal videos) |
 | `revisit` | no | `true` = this beat may repeat the previous beat's shot on purpose (a callback) |
 
 ### `cast.<id>` - how a person stands at the start of the beat

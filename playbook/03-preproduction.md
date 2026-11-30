@@ -15,7 +15,8 @@ cowboy hat is not.
 ```
 - `format`: `"vertical"` (1080x1920, Shorts/Reels/TikTok) or `"horizontal"` (1920x1080, YouTube).
 - `language`: leave `null` - it is detected from the voice/SRT (`work/language.json`). Set it only to force one.
-- Optional: `"music": "music.mp3"` (a file in input/), `"caption": {"y": 0.7}` (move captions), `"captions": false`.
+- `"music": {"mood": "comic"}` - the film's own melody, composed in code (moods: `comic`, `march`, `heroic`, `warm`, `tense`, `sad`, `mystery`; `catalog/SOUNDS.md`), or `"music": false`.
+- Optional: `"caption": {"y": 0.7}` (move captions), `"captions": false`.
 - ids are short lowercase words without spaces: `guard`, `pow1`, `officer`, `camp`, `hut_inside`.
 
 ## 1. Cast: every person
@@ -77,7 +78,7 @@ How to dress a person (do it in this order):
 | `light` | default light of this place | `day`, `morning`, `golden`, `dawn`, `dusk`, `night`, `moonlight`, `snow_day`, `snow_night`, `overcast`, `rain`, `jungle`, `desert`, `battle`, `interior`, `interior_lamp`, `interior_day`, `interior_cold`, `office` |
 | `items` | the things | list of `{"kind", "at": [x, y], "rot": deg, "scale": 1, "id": "name", "when": [lights], ...options}` |
 | `spots` | extra named standing points | `{"guard_post": [6, 3]}` |
-| `ambience` | sound bed override | `amb_wind_cold`, `amb_room`, `amb_fire`, `amb_sea`, `amb_jungle`, `amb_battle`, `amb_rain`, `amb_office`, `amb_crowd`, `amb_factory` ... or `null` for silence |
+| `ambience` | sound bed override (chosen automatically otherwise) | `wind`, `cold_wind`, `birds`, `night`, `rain`, `sea`, `river`, `jungle`, `battle`, `crowd`, `room`, `fire`, `office`, `none` |
 
 **The stage plan** (metres, seen from above; the camera usually stands at negative Y looking toward +Y):
 ```

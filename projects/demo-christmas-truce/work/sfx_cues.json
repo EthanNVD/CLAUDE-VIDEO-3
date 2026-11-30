@@ -1,14 +1,104 @@
 [
 {
-"t": 15.367,
-"id": "footsteps_snow",
-"dur": 0.8,
-"source": "walk"
+"t": 0.017,
+"name": "whoosh_fast",
+"src": "camera",
+"db": -18.5
+},
+{
+"t": 1.317,
+"name": "whoosh",
+"src": "camera",
+"db": -25.8
+},
+{
+"t": 4.917,
+"name": "whoosh",
+"src": "camera",
+"db": -27.1
+},
+{
+"t": 6.653,
+"name": "swish",
+"src": "cut",
+"db": -2.3
+},
+{
+"t": 7.433,
+"name": "pop",
+"src": "face",
+"db": -13.9
+},
+{
+"t": 8.35,
+"name": "whoosh",
+"src": "camera",
+"db": -22.5
+},
+{
+"t": 8.9,
+"name": "pop",
+"src": "face",
+"db": -13.9
+},
+{
+"t": 9.95,
+"name": "whoosh",
+"src": "camera",
+"db": -27.2
+},
+{
+"t": 13.011,
+"name": "chime",
+"src": "fx",
+"db": -30.2
+},
+{
+"t": 13.55,
+"name": "whoosh",
+"src": "camera",
+"db": -27.1
+},
+{
+"t": 14.717,
+"name": "whoosh",
+"src": "camera",
+"db": -22.4
+},
+{
+"t": 15.4,
+"name": "steps_snow",
+"src": "walk",
+"db": -26.2
+},
+{
+"t": 16.933,
+"name": "ding",
+"src": "insert",
+"db": -25.9
+},
+{
+"t": 16.95,
+"name": "whoosh",
+"src": "camera",
+"db": -27.1
+},
+{
+"t": 17.653,
+"name": "ding",
+"src": "insert",
+"db": -25.1
+},
+{
+"t": 17.983,
+"name": "whoosh_long",
+"src": "camera",
+"db": -20.1
 },
 {
 "t": 18.318,
-"id": "thud",
-"dur": 0,
-"source": "fx"
+"name": "thud",
+"src": "fx",
+"db": -13.4
 }
 ]

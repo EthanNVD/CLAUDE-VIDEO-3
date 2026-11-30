@@ -5,3 +5,4 @@ __pycache__/
 catalog/_build/
 projects/*/work/frames/
 .env
+projects/*/work/stems/

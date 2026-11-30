@@ -8,7 +8,9 @@ This repository builds on two public projects. Their licences and the parts used
 - Used, with changes listed in `engine/PATCHES.md`:
   - `engine/templates/threejs_film/` - the three.js film player and renderers (film.js, render*.mjs, puppets.mjs, poses.mjs, look3d.mjs ...);
   - `engine/templates/vector2d_characters/` - the 2D character rig, faces, 509 outfits, hats, helmets, hair, 150 cast sheets;
-  - `engine/templates/motion_styles/`, `pieces/`, `audio/`; `engine/tools/film_plan.py` and the measuring tools;
+  - `engine/templates/motion_styles/`, `pieces/`; `engine/tools/film_plan.py` and the measuring tools;
+  - `engine/templates/audio/` - the sound kit (dsp.py, instruments.py, sfx_gen.py) that `tools/sound.py` uses for every sound and the
+    melody; the limiter, ducking and level method of its mix.py are ported into `tools/sound.py`;
   - reference material in `reference/ricksclips/` (rule books, library of pitfalls/solutions, sample animatics, cast sheet pictures).
 - Credit line for published work, if wanted: "3D cartoon engine based on RicksClips by Nur Mohammad Duari (CC BY 4.0)".
 
@@ -21,5 +23,4 @@ This repository builds on two public projects. Their licences and the parts used
 - `engine/templates/threejs_film/vendor/three.module.js` - MIT, see `engine/templates/threejs_film/vendor/LICENSE_three.txt`.
 
 ## The old repo (youtubeclaude-video, same owner)
-- `tools/sfx_synth.py` and `assets/sfx/` (procedural sound effects), the mixing approach in `tools/mix.py`, and the
-  YouTube/storytelling guides in `reference/old-repo/`.
+- the YouTube/storytelling guides in `reference/old-repo/`.

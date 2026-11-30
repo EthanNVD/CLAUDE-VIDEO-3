@@ -21,7 +21,7 @@ KIT_JS = ROOT / "kit" / "story_kit.js"
 CODE_DIR = ENGINE / "templates" / "vector2d_characters" / "code"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vocab import (LIGHTS, FRAMINGS, MOVES, VIEWS, POSES, FACES, FX_KINDS, MOODS, HATS, HELMETS, HAIRS, BEARDS, STACHES,  # noqa: E402
-                   ACCESSORIES, FORMS, SIZES, CAST_SHEETS, close_names)
+                   ACCESSORIES, FORMS, SIZES, CAST_SHEETS, SOUNDS, BEDS, MUSIC_MOODS, MUSIC_SECTIONS, close_names)
 
 FPS = 30
 LEAD = 5                       # the engine lands the camera 5 frames before its word
@@ -333,6 +333,12 @@ def compile_project(proj):
     cam = Camera(fmt)
     cast = film_card.get("cast") or {}
     places = film_card.get("places") or {}
+    mus = film_card.get("music")
+    if isinstance(mus, dict) and mus.get("mood") and mus["mood"] not in MUSIC_MOODS:
+        probs.err("_film.json music", f"mood '{mus['mood']}' unknown. Use one of: {', '.join(MUSIC_MOODS)}, or \"music\": false for none")
+    for pid, pl in (film_card.get("places") or {}).items():
+        if "ambience" in pl and pl["ambience"] is not None and pl["ambience"] not in BEDS:
+            probs.err(f"_film.json places.{pid}.ambience", f"'{pl['ambience']}' unknown. Use one of: {', '.join(BEDS)}")
     if not cast:
         probs.err("_film.json", "cast is empty: add every person who appears (see playbook/03-preproduction.md)")
     if not places:
@@ -719,7 +725,12 @@ def compile_project(proj):
         b["_stations"] = stations
 
         # sound cues and effects
+        if b.get("music") is not None and b["music"] not in MUSIC_SECTIONS:
+            probs.err(b["_where"], f"\"music\": \"{b['music']}\" unknown. Use one of: {', '.join(MUSIC_SECTIONS)} (playbook/07-sound-video.md)")
         for k, s in enumerate(b.get("sfx") or [], 1):
+            if s.get("name") not in SOUNDS:
+                probs.err(f"{b['_where']} sfx[{k}]", f"sound '{s.get('name')}' unknown. Close names: {close_names(s.get('name'), SOUNDS)}. All: catalog/SOUNDS.md")
+                continue
             i = W.find(s.get("on", ""), b["_i"], b["_i1"]) if s.get("on") else b["_i"]
             if i is None:
                 probs.err(f"{b['_where']} sfx[{k}]", f"\"on\": \"{s.get('on')}\" is not inside this beat's words")
@@ -796,6 +807,7 @@ def compile_project(proj):
     for b in beat_rows:
         rows.append({"n": b["_n"], "where": b["_where"], "t0": round(b["_t0"], 3), "t1": round(b["_t1"], 3), "place": b["_pid"], "light": b["_place"],
                      "text": ("" if lang in NO_SPACE else " ").join(x["w"] for x in W.w[b["_i"]:b["_i1"]]), "idea": b.get("idea", ""), "says": b.get("says", ""),
+                     "music": b.get("music"),
                      "cast": list((b.get("cast") or {}).keys()), "shots": [{k: v for k, v in s.items()} for s in (b.get("shots") or [])],
                      "stations": [s["at"]["s"] for s in b.get("_stations", [])]})
     (work / "beats.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
