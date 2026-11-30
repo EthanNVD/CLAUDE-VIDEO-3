@@ -1,57 +1,303 @@
 [
- {"at": "Đêm Giáng sinh năm 1914,", "idea": "the frozen British trench at night, snow falling, nobody moving",
-  "place": "trench", "cast": {},
-  "shots": [{"frame": "A", "of": "place", "move": "crane_down"}]},
-
- {"at": "mặt trận phía Tây lạnh cóng.", "idea": "a young British soldier shivering, hugging himself",
-  "place": "trench", "cast": {"tommy": {"spot": "center", "view": "front", "pose": "crouch", "face": "k:sad"}},
-  "shots": [{"frame": "C", "of": "tommy", "move": "push_in"}]},
-
- {"at": "Lính Anh co ro trong chiến hào,", "idea": "two Tommies huddled by the sandbags, breath and snow",
-  "place": "trench", "cast": {"tommy": {"spot": "left", "view": "34", "dir": 1, "pose": "crouch", "face": "k:sad"},
-                             "sarge": {"spot": "right", "view": "34", "dir": -1, "pose": "hands_hips", "face": "grumpy"}},
-  "shots": [{"frame": "M", "of": ["tommy", "sarge"], "side": "right"}]},
-
- {"at": "cách quân Đức chỉ vài chục mét.", "idea": "the wire and the dark ground between the two trenches",
-  "place": "nomansland", "cast": {},
-  "shots": [{"frame": "P", "of": "place", "move": "track_right"}]},
-
- {"at": "Bỗng từ phía bên kia,", "idea": "the sergeant turns his head, listening",
-  "place": "trench", "cast": {"sarge": {"spot": "center", "view": "front", "pose": "stand", "face": "k:surprised"}},
-  "acts": [{"on": "phía bên kia", "who": "sarge", "view": "34", "dir": 1, "face": "k:skeptical"}],
-  "shots": [{"frame": "C", "of": "sarge", "side": "left"}]},
-
- {"at": "ai đó cất tiếng hát.", "idea": "a German soldier singing in his trench",
-  "place": "nomansland", "cast": {"fritz": {"spot": "back", "view": "front", "pose": "stand", "face": "k:happy"}},
-  "acts": [{"on": "cất tiếng hát", "who": "fritz", "say": "cất tiếng hát", "face": "k:talk"}],
-  "shots": [{"frame": "M", "of": "fritz", "move": "push_in"}]},
-
- {"at": "Một người lính Đức trèo lên,", "idea": "the German climbs onto the parapet, seen from below",
-  "place": "nomansland", "cast": {"fritz": {"spot": "back", "view": "front", "pose": "reach_up", "face": "k:nervous"}},
-  "shots": [{"frame": "L", "of": "fritz", "move": "crane_up"}]},
-
- {"at": "tay giơ cao cây nến.", "idea": "he raises a candle high, the light on his face",
-  "place": "nomansland", "cast": {"fritz": {"spot": "back", "view": "front", "pose": "hold_up", "face": "k:nervousSmile", "prop": "lantern", "hand": "R"}},
-  "fx": [{"on": "cây nến", "kind": "glow", "at": "fritz"}],
-  "shots": [{"frame": "M", "of": "fritz", "side": "right"}]},
-
- {"at": "Không ai nổ súng.", "idea": "Tommy lowers his rifle, mouth open",
-  "place": "trench", "cast": {"tommy": {"spot": "center", "view": "front", "pose": "stand", "face": "jawdrop"}},
-  "shots": [{"frame": "C", "of": "tommy", "move": "pull_out"}]},
-
- {"at": "Hai bên bước ra vùng đất trống.", "idea": "both soldiers walk out and meet in the middle",
-  "place": "nomansland", "cast": {"tommy": {"spot": "front_left", "view": "34", "dir": 1, "pose": "stand", "face": "k:nervous"},
-                                 "fritz": {"spot": "back_right", "view": "34", "dir": -1, "pose": "stand", "face": "k:nervousSmile"}},
-  "acts": [{"on": "bước ra", "who": "tommy", "to": "left", "walk": true}, {"on": "bước ra", "who": "fritz", "to": "right", "walk": true}],
-  "shots": [{"frame": "W", "of": ["tommy", "fritz"], "move": "pull_out"}]},
-
- {"at": "Và sáng hôm sau,", "light": "dawn", "idea": "morning on the same ground, the ball in the snow",
-  "place": "nomansland", "cast": {},
-  "shots": [{"frame": "O", "of": "ball", "move": "push_in"}]},
-
- {"at": "họ đá bóng với nhau giữa chiến trường.", "light": "dawn", "idea": "Tommy and Fritz kick the ball and laugh",
-  "place": "nomansland", "cast": {"tommy": {"spot": "left", "view": "34", "dir": 1, "pose": "cheer", "face": "k:laugh"},
-                                 "fritz": {"spot": "right", "view": "34", "dir": -1, "pose": "point_out", "face": "k:happy"}},
-  "fx": [{"on": "đá bóng", "kind": "dust_puff", "at": "ball"}],
-  "shots": [{"frame": "W", "of": ["tommy", "fritz"], "move": "orbit_left"}]}
+ {
+  "at": "Đêm Giáng sinh năm 1914,",
+  "idea": "the frozen British trench at night, snow falling, nobody moving",
+  "place": "trench",
+  "cast": {},
+  "shots": [
+   {
+    "frame": "A",
+    "of": "place",
+    "move": "crane_down"
+   }
+  ]
+ },
+ {
+  "at": "mặt trận phía Tây lạnh cóng.",
+  "idea": "a young British soldier shivering, hugging himself",
+  "place": "trench",
+  "cast": {
+   "tommy": {
+    "spot": "center",
+    "view": "front",
+    "pose": "crouch",
+    "face": "k:sad"
+   }
+  },
+  "shots": [
+   {
+    "frame": "C",
+    "of": "tommy",
+    "move": "push_in"
+   }
+  ]
+ },
+ {
+  "at": "Lính Anh co ro trong chiến hào,",
+  "idea": "two Tommies huddled by the sandbags, breath and snow",
+  "place": "trench",
+  "cast": {
+   "tommy": {
+    "spot": "left",
+    "view": "34",
+    "dir": 1,
+    "pose": "crouch",
+    "face": "k:sad"
+   },
+   "sarge": {
+    "spot": "right",
+    "view": "34",
+    "dir": -1,
+    "pose": "hands_hips",
+    "face": "grumpy"
+   }
+  },
+  "shots": [
+   {
+    "frame": "M",
+    "of": [
+     "tommy",
+     "sarge"
+    ],
+    "side": "right"
+   }
+  ]
+ },
+ {
+  "at": "cách quân Đức chỉ vài chục mét.",
+  "idea": "the wire and the dark ground between the two trenches",
+  "place": "nomansland",
+  "cast": {},
+  "shots": [
+   {
+    "frame": "P",
+    "of": "place",
+    "move": "track_right"
+   }
+  ]
+ },
+ {
+  "at": "Bỗng từ phía bên kia,",
+  "idea": "the sergeant turns his head, listening",
+  "place": "trench",
+  "cast": {
+   "sarge": {
+    "spot": "center",
+    "view": "front",
+    "pose": "stand",
+    "face": "k:surprised"
+   }
+  },
+  "acts": [
+   {
+    "on": "phía bên kia",
+    "who": "sarge",
+    "view": "34",
+    "dir": 1,
+    "face": "k:skeptical"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "C",
+    "of": "sarge",
+    "side": "left"
+   }
+  ]
+ },
+ {
+  "at": "ai đó cất tiếng hát.",
+  "idea": "a German soldier singing in his trench",
+  "place": "nomansland",
+  "cast": {
+   "fritz": {
+    "spot": "back",
+    "view": "front",
+    "pose": "stand",
+    "face": "k:happy"
+   }
+  },
+  "acts": [
+   {
+    "on": "cất tiếng hát",
+    "who": "fritz",
+    "say": "cất tiếng hát",
+    "face": "k:talk"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": "fritz",
+    "move": "push_in"
+   }
+  ]
+ },
+ {
+  "at": "Một người lính Đức trèo lên,",
+  "idea": "the German climbs onto the parapet, seen from below",
+  "place": "nomansland",
+  "cast": {
+   "fritz": {
+    "spot": "back",
+    "view": "front",
+    "pose": "reach_up",
+    "face": "k:nervous"
+   }
+  },
+  "shots": [
+   {
+    "frame": "L",
+    "of": "fritz",
+    "move": "crane_up"
+   }
+  ]
+ },
+ {
+  "at": "tay giơ cao cây nến.",
+  "idea": "he raises a candle high, the light on his face",
+  "place": "nomansland",
+  "cast": {
+   "fritz": {
+    "spot": "back",
+    "view": "front",
+    "pose": "hold_up",
+    "face": "k:nervousSmile",
+    "prop": "lantern",
+    "hand": "R"
+   }
+  },
+  "fx": [
+   {
+    "on": "cây nến",
+    "kind": "glow",
+    "at": "fritz"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": "fritz",
+    "side": "right"
+   }
+  ]
+ },
+ {
+  "at": "Không ai nổ súng.",
+  "idea": "Tommy lowers his rifle, mouth open",
+  "place": "trench",
+  "cast": {
+   "tommy": {
+    "spot": "center",
+    "view": "front",
+    "pose": "stand",
+    "face": "jawdrop"
+   }
+  },
+  "shots": [
+   {
+    "frame": "C",
+    "of": "tommy",
+    "move": "pull_out"
+   }
+  ]
+ },
+ {
+  "at": "Hai bên bước ra vùng đất trống.",
+  "idea": "both soldiers walk out and meet in the middle",
+  "place": "nomansland",
+  "cast": {
+   "tommy": {
+    "spot": "front_left",
+    "view": "34",
+    "dir": 1,
+    "pose": "stand",
+    "face": "k:nervous"
+   },
+   "fritz": {
+    "spot": "back_right",
+    "view": "34",
+    "dir": -1,
+    "pose": "stand",
+    "face": "k:nervousSmile"
+   }
+  },
+  "acts": [
+   {
+    "on": "bước ra",
+    "who": "tommy",
+    "to": "left",
+    "walk": "A"
+   },
+   {
+    "on": "bước ra",
+    "who": "fritz",
+    "to": "right",
+    "walk": "A"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "tommy",
+     "fritz"
+    ],
+    "move": "pull_out"
+   }
+  ]
+ },
+ {
+  "at": "Và sáng hôm sau,",
+  "light": "dawn",
+  "idea": "morning on the same ground, the ball in the snow",
+  "place": "nomansland",
+  "cast": {},
+  "shots": [
+   {
+    "frame": "O",
+    "of": "ball",
+    "move": "push_in"
+   }
+  ]
+ },
+ {
+  "at": "họ đá bóng với nhau giữa chiến trường.",
+  "light": "dawn",
+  "idea": "Tommy and Fritz kick the ball and laugh",
+  "place": "nomansland",
+  "cast": {
+   "tommy": {
+    "spot": "left",
+    "view": "34",
+    "dir": 1,
+    "pose": "m:cheer",
+    "face": "k:laugh"
+   },
+   "fritz": {
+    "spot": "right",
+    "view": "34",
+    "dir": -1,
+    "pose": "m:laugh",
+    "face": "k:happy"
+   }
+  },
+  "fx": [
+   {
+    "on": "đá bóng",
+    "kind": "dust_puff",
+    "at": "ball"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "tommy",
+     "fritz"
+    ],
+    "move": "orbit_left"
+   }
+  ]
+ }
 ]

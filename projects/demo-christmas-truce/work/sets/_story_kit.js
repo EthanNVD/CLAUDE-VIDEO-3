@@ -67,6 +67,7 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
   }
   const mat = (col, texKind, rep) => texKind ? toon('#ffffff', { map: tex(texKind, col, rep) }) : toon(col);
   const glow = (col, op = 1) => new THREE.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, toneMapped: false, fog: false });
+  const shade3 = (c, k = 0.8) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 
   // ------------------------------------------------------------------ group helper: local plan coordinates inside one item
   function item(it, kind) {
@@ -585,6 +586,200 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
     basket(H, p) { const z = p.z0 ?? 0; H.cyl('basket', 'wood', 0.28, 0.25, [0, 0, z], '#b8995a', { seg: 14, r2: 0.32, tex: 'thatch' }); if (p.fill) for (let i = 0; i < 5; i++) H.ball('basket_fill', 'cloth', 0.08, [R(-0.15, 0.15), R(-0.15, 0.15), z + 0.27], p.fill, { seg: 8 }); H.anchor(p.name, [0, -0.5, z + 0.25]); },
     pot(H, p) { const z = p.z0 ?? 0; H.cyl('pot', 'metal', 0.22, 0.25, [0, 0, z], p.color || '#3a3a3a', { seg: 14, r2: 0.25 }); H.anchor(p.name, [0, -0.5, z + 0.25]); },
     vase(H, p) { const z = p.z0 ?? 0; H.ball('vase', 'stone', 0.14, [0, 0, z + 0.14], p.color || '#3e6aa8', { sz: [1, 1, 1.3] }); H.cyl('vase_neck', 'stone', 0.05, 0.12, [0, 0, z + 0.3], p.color || '#3e6aa8'); H.anchor(p.name, [0, -0.4, z + 0.2]); },
+    // ============ vehicles by country and era (plain markings: no national emblems)
+    tank_tiger(H, p) {  // German heavy tank: box hull, box turret, long gun with muzzle brake, overlapping road wheels
+      const c = p.color || '#b8a46a'; H.box('tiger_hull', 'metal', 6.0, 3.4, 1.3, [0, 0, 0.45], c); H.box('tiger_hull_top', 'metal', 6.2, 3.6, 0.15, [0, 0, 1.75], c);
+      for (const y of [-1.75, 1.75]) { H.box('tiger_track', 'metal', 6.2, 0.6, 1.0, [0, y, 0.1], '#3a3a36'); for (let i = 0; i < 8; i++) H.cyl('tiger_wheel', 'metal', 0.42, 0.25, [-2.6 + i * 0.74, y * 1.05, 0.55], i % 2 ? shade3(c) : '#4a4a44', { axis: 'y', seg: 12 }); }
+      H.box('tiger_turret', 'metal', 2.6, 2.6, 1.0, [-0.2, 0, 1.9], c); H.cyl('tiger_gun', 'metal', 0.09, 4.2, [3.2, 0, 2.4], '#4a4a44', { axis: 'x', seg: 10 }); H.cyl('tiger_brake', 'metal', 0.16, 0.35, [5.2, 0, 2.4], '#3a3a36', { axis: 'x', seg: 10 });
+      H.anchor(p.name, [0, -3.2, 1.6]); H.anchor(p.name + '_gun', [5.3, 0, 2.4]);
+    },
+    tank_t34(H, p) {    // Soviet medium tank: sloped front, rounded turret, five big road wheels
+      const c = p.color || '#4b5a3a'; H.box('t34_hull', 'metal', 5.2, 3.0, 1.1, [0, 0, 0.45], c); H.box('t34_glacis', 'metal', 1.6, 2.9, 0.14, [2.75, 0, 1.0], c, { rzz: 0.75 });
+      for (const y of [-1.55, 1.55]) { H.box('t34_track', 'metal', 5.6, 0.55, 0.95, [0, y, 0.1], '#33332f'); for (let i = 0; i < 5; i++) H.cyl('t34_wheel', 'metal', 0.5, 0.25, [-2.1 + i * 1.05, y * 1.06, 0.55], '#3f4a32', { axis: 'y', seg: 14 }); }
+      H.ball('t34_turret', 'metal', 1.05, [-0.4, 0, 1.75], c, { sz: [1.25, 1.0, 0.55] }); H.cyl('t34_gun', 'metal', 0.08, 3.0, [1.9, 0, 1.9], '#3a3a36', { axis: 'x', seg: 10 });
+      H.anchor(p.name, [0, -3, 1.4]); H.anchor(p.name + '_gun', [3.4, 0, 1.9]);
+    },
+    tank_sherman(H, p) { // US medium tank: tall hull, rounded front, round cast turret, short gun, paired bogie wheels
+      const c = p.color || '#5a5d3a'; H.box('sherman_hull', 'metal', 5.0, 2.7, 1.4, [-0.2, 0, 0.5], c); H.cyl('sherman_nose', 'metal', 0.75, 2.7, [2.25, 0, 1.05], c, { axis: 'y', seg: 14 });
+      for (const y of [-1.45, 1.45]) { H.box('sherman_track', 'metal', 5.4, 0.5, 0.8, [0, y, 0.1], '#33332f'); for (let i = 0; i < 6; i++) H.cyl('sherman_wheel', 'metal', 0.34, 0.22, [-2.0 + i * 0.78, y * 1.06, 0.42], '#4a4a3a', { axis: 'y', seg: 12 }); }
+      H.ball('sherman_turret', 'metal', 0.95, [0, 0, 2.1], c, { sz: [1.1, 1.0, 0.6] }); H.cyl('sherman_gun', 'metal', 0.08, 2.2, [1.6, 0, 2.2], '#3a3a36', { axis: 'x', seg: 10 });
+      H.anchor(p.name, [0, -2.8, 1.5]); H.anchor(p.name + '_gun', [2.7, 0, 2.2]);
+    },
+    plane_biplane(H, p) { // WW1 biplane: two wings, struts, fabric body, turning propeller
+      const c = p.color || '#b8a46a'; H.cyl('biplane_body', 'cloth', 0.35, 5, [0, 0, 1.4], c, { axis: 'x', seg: 10, r2: 0.18 });
+      for (const z of [0.95, 2.15]) H.box('biplane_wing', 'cloth', 1.2, 8, 0.08, [0.5, 0, z], c); for (const y of [-3, -1.5, 1.5, 3]) H.box('biplane_strut', 'wood', 0.06, 0.06, 1.2, [0.5, y, 0.95], '#5a3e28');
+      H.box('biplane_tail', 'cloth', 0.8, 2.2, 0.06, [-2.3, 0, 1.5], c); H.box('biplane_fin', 'cloth', 0.7, 0.06, 0.8, [-2.4, 0, 1.5], c);
+      const prop = H.box('biplane_prop', 'wood', 0.06, 2.0, 0.12, [2.55, 0, 1.4], '#5a3e28'); updaters.push((f, t) => { prop.rotation.x = t * 40; });
+      for (const y of [-0.8, 0.8]) H.cyl('biplane_wheel', 'metal', 0.3, 0.12, [0.9, y, 0.3], '#2a2a2a', { axis: 'y' }); H.anchor(p.name, [0, -3, 1.4]);
+    },
+    plane_fighter(H, p) { // WW2 fighter: low wing, canopy bubble, tail, turning propeller
+      const c = p.color || '#6a7a5a'; H.cyl('fighter_body', 'metal', 0.42, 5.4, [0, 0, 1.4], c, { axis: 'x', seg: 12, r2: 0.2 });
+      H.box('fighter_wing', 'metal', 1.5, 7.6, 0.1, [0.4, 0, 1.15], c); H.box('fighter_tail', 'metal', 0.7, 2.4, 0.06, [-2.5, 0, 1.5], c); H.box('fighter_fin', 'metal', 0.8, 0.06, 0.9, [-2.6, 0, 1.55], c);
+      H.ball('fighter_canopy', 'glass', 0.32, [0.2, 0, 1.85], '#9fc0d8', { sz: [1.6, 0.9, 0.8] }); const prop = H.box('fighter_prop', 'metal', 0.06, 2.0, 0.14, [2.75, 0, 1.4], '#2a2a2a'); updaters.push((f, t) => { prop.rotation.x = t * 45; });
+      for (const y of [-1, 1]) H.cyl('fighter_wheel', 'metal', 0.25, 0.14, [0.8, y, 0.25], '#2a2a2a', { axis: 'y' }); H.anchor(p.name, [0, -3, 1.4]);
+    },
+    plane_bomber(H, p) {  // WW2 four-engine bomber
+      const c = p.color || '#8a8f8a'; H.cyl('bomber_body', 'metal', 0.75, 11, [0, 0, 2.0], c, { axis: 'x', seg: 14, r2: 0.4 });
+      H.box('bomber_wing', 'metal', 2.4, 18, 0.15, [0.6, 0, 1.9], c); H.box('bomber_tail', 'metal', 1.2, 5, 0.1, [-5, 0, 2.2], c); H.box('bomber_fin', 'metal', 1.5, 0.1, 2.0, [-5.2, 0, 2.2], c);
+      for (const y of [-6, -3, 3, 6]) { H.cyl('bomber_engine', 'metal', 0.35, 1.4, [1.6, y, 1.85], '#5a5f5a', { axis: 'x', seg: 10 }); const pr = H.box('bomber_prop', 'metal', 0.05, 1.8, 0.12, [2.35, y, 1.85], '#2a2a2a'); updaters.push((f, t) => { pr.rotation.x = t * 40 + y; }); }
+      H.ball('bomber_nose', 'glass', 0.7, [5.6, 0, 2.0], '#9fc0d8', { sz: [1.0, 0.95, 0.9] }); H.anchor(p.name, [0, -6, 2]);
+    },
+    helicopter(H, p) {    // Vietnam-war era transport helicopter: cabin, tail boom, turning main rotor, skids
+      const c = p.color || '#4f5638'; H.ball('heli_cabin', 'metal', 1.3, [0.6, 0, 1.9], c, { sz: [1.5, 1.0, 0.95] }); H.cyl('heli_boom', 'metal', 0.25, 5, [-2.6, 0, 2.2], c, { axis: 'x', seg: 10, r2: 0.15 });
+      H.box('heli_fin', 'metal', 0.7, 0.08, 1.0, [-5, 0, 2.3], c); H.ball('heli_window', 'glass', 0.6, [1.9, 0, 2.1], '#9fc0d8', { sz: [0.7, 1.4, 0.8] });
+      const rot = H.box('heli_rotor', 'metal', 11, 0.3, 0.05, [0.4, 0, 3.4], '#2a2a2a'); H.cyl('heli_mast', 'metal', 0.12, 0.5, [0.4, 0, 2.9], '#3a3a3a'); updaters.push((f, t) => { rot.rotation.y = t * 9; });
+      for (const y of [-1.1, 1.1]) H.box('heli_skid', 'metal', 3.6, 0.1, 0.1, [0.5, y, 0.25], '#2a2a2a'); H.anchor(p.name, [0, -3.5, 1.8]);
+    },
+    warship(H, p) {       // grey warship: long hull, superstructure, turrets, funnels, mast
+      const c = p.color || '#7a828a', L0 = p.len ?? 26; H.box('warship_hull', 'metal', L0, 4.4, 2.6, [0, 0, -0.6], c); H.box('warship_deck', 'wood', L0 - 0.6, 4.2, 0.1, [0, 0, 2.0], '#8a7a62', { tex: 'planks' });
+      H.box('warship_bridge', 'metal', 4, 3, 3.4, [-1, 0, 2.1], shade3(c)); H.box('warship_bridge_top', 'metal', 2.6, 2.4, 1.4, [-1, 0, 5.5], c);
+      for (const x of [-L0 * 0.32, L0 * 0.28, L0 * 0.4]) { H.cyl('warship_turret', 'metal', 1.0, 0.9, [x, 0, 2.1], c, { seg: 14 }); H.cyl('warship_gun', 'metal', 0.12, 3.4, [x + 1.8 * Math.sign(x), 0, 2.6], '#4a4f55', { axis: 'x', seg: 8 }); }
+      for (const x of [-4, -6.5]) H.cyl('warship_funnel', 'metal', 0.7, 3.2, [x, 0, 2.1], shade3(c), { seg: 12 }); H.cyl('warship_mast', 'metal', 0.1, 8, [1.5, 0, 2.1], '#3a3a3a', { seg: 6 });
+      H.anchor(p.name, [0, -6, 3]);
+    },
+    submarine(H, p) { const c = p.color || '#3a3f44'; H.cyl('sub_hull', 'metal', 1.4, 18, [0, 0, 0.3], c, { axis: 'x', seg: 16, r2: 1.4 }); H.box('sub_tower', 'metal', 3, 1.4, 2.2, [1, 0, 1.4], c); H.cyl('sub_periscope', 'metal', 0.08, 1.6, [1.6, 0, 3.6], '#2a2a2a', { seg: 6 }); H.anchor(p.name, [0, -4, 1.5]); },
+    cyclo(H, p) {        // xich lo: passenger seat with a hood in front, the driver pedals behind
+      const c = p.color || '#2f5a8a'; for (const y of [-0.45, 0.45]) H.cyl('cyclo_wheel', 'metal', 0.32, 0.05, [0.7, y, 0.32], '#2a2a2a', { axis: 'y', seg: 16 }); H.cyl('cyclo_wheel', 'metal', 0.34, 0.05, [-0.9, 0, 0.34], '#2a2a2a', { axis: 'y', seg: 16 });
+      H.box('cyclo_seat', 'cloth', 0.6, 0.9, 0.35, [0.65, 0, 0.55], c); H.box('cyclo_back', 'cloth', 0.12, 0.9, 0.55, [0.35, 0, 0.75], c); H.cyl('cyclo_hood', 'cloth', 0.45, 0.95, [0.45, 0, 1.25], shade3(c), { axis: 'y', seg: 10 });
+      H.box('cyclo_frame', 'metal', 1.6, 0.06, 0.06, [-0.1, 0, 0.5], '#3a3a3a'); H.box('cyclo_saddle', 'cloth', 0.22, 0.14, 0.06, [-0.65, 0, 1.05], '#3a2a1a'); H.box('cyclo_post', 'metal', 0.05, 0.05, 0.6, [-0.65, 0, 0.45], '#3a3a3a');
+      H.anchor(p.name, [0, -1.0, 0.7]); H.anchor(p.name + '_seat', [0.65, -0.4, 0.75]);
+    },
+    cargo_bike(H, p) {   // xe dap tho: a bicycle loaded with sacks and boxes (supply routes)
+      MAKERS.bicycle(H, { ...p, name: p.name + '_bike' }); for (let k = 0; k < 4; k++) H.ball('cargo_sack', 'cloth', 0.28, [-0.2 + (k % 2) * 0.4, (k < 2 ? -0.3 : 0.3), 0.75 + Math.floor(k / 2) * 0.05], p.load || '#b8a27a', { sz: [1.2, 0.7, 0.8] });
+      H.box('cargo_box', 'wood', 0.5, 0.4, 0.35, [-0.1, 0, 1.05], '#8a6a48', { tex: 'planks' }); H.anchor(p.name, [0, -0.9, 0.8]);
+    },
+    // ============ Vietnamese and Asian places
+    dinh_lang(H, p) {    // village communal house: stone platform, many wooden columns, a low sweeping tiled roof with upturned corners
+      const w = p.w ?? 12, d = p.d ?? 7, roof = p.roof_color || '#7a3a2a';
+      H.box('dinh_platform', 'stone', w + 1, d + 1, 0.6, [0, 0, 0], '#9a948a', { tex: 'stone' });
+      for (let i = 0; i < 6; i++) for (const y of [-d / 2 + 0.5, d / 2 - 0.5]) H.cyl('dinh_column', 'wood', 0.18, 2.6, [-w / 2 + 0.6 + i * (w - 1.2) / 5, y, 0.6], '#5a3420', { seg: 10 });
+      H.box('dinh_wall', 'wood', w - 1.4, 0.2, 2.4, [0, d / 2 - 0.4, 0.6], '#6a4028', { tex: 'planks' });
+      H.box('dinh_eave', 'roof', w + 2.4, d + 2.4, 0.3, [0, 0, 3.2], roof, { tex: 'tiles' }); H.gable('dinh_roof', 'roof', w + 1.6, d + 1.6, 2.6, [0, 0, 3.5], roof, { tex: 'tiles' });
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.cone('dinh_dau_dao', 'roof', 0.25, 1.1, [sx * (w / 2 + 1.2), sy * (d / 2 + 1.2), 3.3], roof, { seg: 6 });
+      H.box('dinh_ridge', 'roof', w + 1, 0.3, 0.3, [0, 0, 6.1], shade3(roof)); for (const sx of [-1, 1]) H.cone('dinh_ridge_end', 'roof', 0.22, 0.9, [sx * (w / 2 + 0.4), 0, 6.2], roof, { seg: 6 });
+      H.anchor(p.name, [0, -d / 2 - 1.2, 1.6]); H.anchor(p.name + '_porch', [0, -d / 2 + 0.2, 0.6]);
+    },
+    cong_lang(H, p) {    // village gate: plaster pillars, an arch, a small tiled roof, the village name
+      const col = p.color || '#d8cba8', roof = p.roof_color || '#7a3a2a';
+      for (const x of [-1.8, 1.8]) H.box('gate_pillar', 'plaster', 1.0, 1.0, 3.6, [x, 0, 0], col, { tex: 'plaster' });
+      H.box('gate_lintel', 'plaster', 4.6, 1.0, 0.8, [0, 0, 3.0], col, { tex: 'plaster' }); H.gable('gate_roof', 'roof', 5.2, 1.8, 0.9, [0, 0, 3.8], roof, { tex: 'tiles' });
+      for (const x of [-2.6, 2.6]) H.cone('gate_dau_dao', 'roof', 0.15, 0.6, [x, -0.9, 3.75], roof, { seg: 6 });
+      if (p.text) H.text('gate_name', p.text, 2.4, 0.5, [0, -0.52, 3.4], { bg: '#7a2a1a', fg: '#f2d27a', border: '#c9a64a' });
+      H.anchor(p.name, [0, -1.4, 1.6]);
+    },
+    cau_tre(H, p) {      // bamboo bridge over a canal: a deck of poles and one hand rail
+      const len = p.len ?? 7; for (let i = 0; i < 4; i++) H.cyl('bamboo_deck', 'wood', 0.07, len, [0, -0.25 + i * 0.16, 1.0], '#b8a05a', { axis: 'x', seg: 6 });
+      for (let i = 0; i <= Math.floor(len / 1.4); i++) { const x = -len / 2 + i * 1.4; H.cyl('bamboo_leg', 'wood', 0.06, 1.3, [x, -0.3, -0.3], '#a08a4a', { seg: 6, tilt: 0.15 }); H.cyl('bamboo_leg', 'wood', 0.06, 1.3, [x, 0.45, -0.3], '#a08a4a', { seg: 6, tilt: -0.15 }); H.cyl('bamboo_post', 'wood', 0.04, 1.0, [x, 0.5, 1.0], '#a08a4a', { seg: 6 }); }
+      H.cyl('bamboo_rail', 'wood', 0.04, len, [0, 0.5, 1.95], '#a08a4a', { axis: 'x', seg: 6 }); H.anchor(p.name, [0, -1.2, 1.2]);
+    },
+    thuyen_thung(H, p) { // basket boat: a round woven bowl, one oar
+      const r = p.r ?? 0.9; H.cyl('thung_bowl', 'wood', r, 0.45, [0, 0, 0.05], '#8a6a3a', { seg: 20, r2: r * 1.1, tex: 'bamboo' }); H.cyl('thung_rim', 'wood', r * 1.12, 0.06, [0, 0, 0.5], '#6a4a2a', { seg: 20 });
+      H.cyl('thung_oar', 'wood', 0.03, 1.6, [r * 0.6, 0.2, 0.4], '#6a4a30', { axis: 'x', seg: 6 }); H.anchor(p.name, [0, -r - 0.6, 0.5]);
+    },
+    ngo_mon(H, p) {      // imperial gate (Hue citadel style): a stone base with three arches and a two-tier yellow-roofed pavilion
+      const w = p.w ?? 16, col = p.color || '#a89a86', roof = p.roof_color || '#d8a83a';
+      H.box('ngomon_base', 'stone', w, 6, 5.5, [0, 0, 0], col, { tex: 'stone', rep: [6, 2] });
+      for (const x of [-4, 0, 4]) H.box('ngomon_arch', 'stone', x ? 2.2 : 2.8, 0.2, x ? 3.2 : 3.8, [x, -3.02, 0], '#2a221a');
+      H.box('ngomon_parapet', 'stone', w, 0.4, 0.8, [0, -2.8, 5.5], shade3(col));
+      for (let i = 0; i < 6; i++) H.cyl('ngomon_col', 'wood', 0.16, 2.4, [-5 + i * 2, -1.6, 5.5], '#8a2a1a', { seg: 8 });
+      H.box('ngomon_roof1', 'roof', 12.5, 5.2, 0.3, [0, 0, 7.9], roof, { tex: 'tiles' }); H.gable('ngomon_roof1g', 'roof', 12, 5, 1.2, [0, 0, 8.2], roof, { tex: 'tiles' });
+      H.box('ngomon_hall2', 'wood', 6, 3, 1.6, [0, 0, 9.0], '#8a2a1a'); H.gable('ngomon_roof2', 'roof', 7.4, 4, 1.6, [0, 0, 10.6], roof, { tex: 'tiles' });
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.cone('ngomon_corner', 'roof', 0.2, 0.8, [sx * 6.2, sy * 2.6, 8.0], roof, { seg: 6 });
+      H.anchor(p.name, [0, -6, 3]);
+    },
+    nha_san(H, p) {      // stilt house: a room on posts, a ladder, a thatched roof
+      const w = p.w ?? 6, d = p.d ?? 4; for (const x of [-w / 2 + 0.3, 0, w / 2 - 0.3]) for (const y of [-d / 2 + 0.3, d / 2 - 0.3]) H.cyl('san_post', 'wood', 0.12, 2.2, [x, y, 0], '#5a3e28', { seg: 8 });
+      H.box('san_floor', 'wood', w, d, 0.15, [0, 0, 2.2], '#7a5a3e', { tex: 'planks' }); H.box('san_wall', 'wood', w - 0.2, d - 0.2, 1.6, [0, 0, 2.35], '#b89a5a', { tex: 'bamboo', rep: [3, 1] });
+      H.gable('san_roof', 'roof', w + 1.2, d + 1.6, 2.4, [0, 0, 3.95], '#b8995a', { tex: 'thatch' });
+      for (let k = 0; k < 6; k++) H.box('san_ladder', 'wood', 0.7, 0.06, 0.06, [-w * 0.2, -d / 2 - 0.4 + k * 0.05, 0.35 * k + 0.2], '#6a4a30'); H.anchor(p.name, [-w * 0.2, -d / 2 - 1.0, 1.2]);
+    },
+    dia_dao(H, p) {      // tunnel entrance: a square hole, a lifted trapdoor covered in leaves
+      H.box('tunnel_hole', 'ground', 0.7, 0.7, 0.02, [0, 0, 0.005], '#0e0a08', { cast: false });
+      const door = H.box('tunnel_door', 'wood', 0.72, 0.06, 0.72, [0, 0.36, 0.0], '#6a4a30', { tex: 'planks' }); door.rotation.x = -1.1; door.position.y += 0.1;
+      for (let i = 0; i < 10; i++) H.ball('tunnel_leaf', 'foliage', 0.12, [R(-0.9, 0.9), R(-0.9, 0.9), 0.03], ['#6f8a3a', '#8a7a3a', '#5a7030'][i % 3], { sz: [1.4, 1, 0.2], seg: 6, seg2: 4, cast: false });
+      H.anchor(p.name, [0, -0.8, 0.2]);
+    },
+    coc_bach_dang(H, p) { // wooden stakes in the river (Bach Dang): sharp poles leaning towards the enemy
+      const n = p.n ?? 18, wd = p.w ?? 10; for (let i = 0; i < n; i++) { const x = -wd / 2 + (i + rnd()) * wd / n, y = R(-0.8, 0.8); const s = H.cone('stake', 'wood', 0.13, R(1.6, 2.6), [x, y, -0.4], '#6a4a30', { seg: 6 }); s.rotation.z = R(-0.15, 0.15); s.rotation.x = R(0.25, 0.45); }
+      H.anchor(p.name, [0, -2.0, 0.8]);
+    },
+    pho_hanoi(H, p) {    // a row of narrow 1940s shophouses: yellow plaster, green shutters, balconies, tiled roofs, shop signs
+      const n = p.n ?? 4, cols = ['#e8c86a', '#e2b860', '#d8c08a', '#e8d090']; const signs = p.signs || [];
+      for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * 3.4, h = 6 + (k % 2) * 1.2;
+        H.box('shop_wall', 'plaster', 3.3, 5, h, [x, 0, 0], cols[k % cols.length], { tex: 'plaster' }); H.gable('shop_roof', 'roof', 3.6, 5.4, 1.6, [x, 0, h], '#9a4a35', { tex: 'tiles' });
+        H.box('shop_door', 'wood', 2.2, 0.1, 2.4, [x, -2.52, 0], '#3a5a3a', { tex: 'planks' }); H.box('shop_balcony', 'metal', 2.8, 0.7, 0.08, [x, -2.85, 3.4], '#2a2a2a');
+        for (const dx of [-0.6, 0.6]) H.box('shop_shutter', 'wood', 0.8, 0.08, 1.4, [x + dx, -2.53, 3.6], '#3f7a5a', { tex: 'planks' });
+        H.text('shop_sign', signs[k] || '', 2.6, 0.5, [x, -2.6, 2.75], { bg: '#7a2a1a', fg: '#f2d27a', border: false }); }
+      H.anchor(p.name, [0, -4, 2]);
+    },
+    banyan(H, p) {        // cay da: the village banyan tree, a massive trunk, hanging roots, a wide canopy
+      const h = p.h ?? 7; H.cyl('banyan_trunk', 'wood', 0.9, h * 0.55, [0, 0, 0], '#6a5a46', { seg: 10, r2: 0.6 });
+      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; H.cyl('banyan_root', 'wood', 0.08, h * 0.45, [Math.cos(a) * 1.8, Math.sin(a) * 1.8, 0], '#7a6a52', { seg: 5 }); }
+      for (let k = 0; k < 6; k++) H.ball('banyan_leaf', 'foliage', h * 0.32, [R(-2, 2), R(-1.5, 1.5), h * (0.62 + k * 0.05)], ['#3f6e3a', '#4e7d43', '#356030'][k % 3], { sz: [1.5, 1.2, 0.7], seg: 10, seg2: 8 });
+      H.anchor(p.name, [0, -2.6, 1.5]);
+    },
+    cho_que(H, p) {       // country market corner: mats with baskets of produce, low stools, a parasol
+      const gc = ['#e0453a', '#f2b13c', '#7aa93c', '#e8a23a', '#efe6cf', '#8a5a3a'];
+      for (let m = 0; m < (p.n ?? 3); m++) {
+        const x = (m - 1) * 2.2; const mt = H.plane('market_mat', 'cloth', 1.6, 1.1, [x, 0, 0.014], mat('#c9b06a', 'bamboo', [2, 1]), { flat: true }); mt.receiveShadow = true;
+        for (let k = 0; k < 3; k++) { const bx = x - 0.5 + k * 0.5; H.cyl('market_basket', 'wood', 0.2, 0.18, [bx, 0, 0.02], '#b8995a', { seg: 12, r2: 0.24, tex: 'thatch' });
+          for (let j = 0; j < 4; j++) H.ball('market_goods', 'cloth', 0.07, [bx + R(-0.1, 0.1), R(-0.1, 0.1), 0.22], gc[(m * 3 + k) % gc.length], { seg: 8, seg2: 6 }); }
+        H.box('market_stool', 'wood', 0.35, 0.35, 0.3, [x, 0.9, 0], '#8a6a48');
+      }
+      H.cyl('parasol_pole', 'wood', 0.03, 2.0, [2.8, 0.6, 0], '#5a3e28', { seg: 6 }); H.cone('parasol', 'cloth', 1.2, 0.5, [2.8, 0.6, 2.0], '#c23d33', { seg: 12 });
+      H.anchor(p.name, [0, -1.4, 0.5]);
+    },
+    journey_map(H, p) {  // a parchment map lying flat: graticule, compass, title, pins at their real relative positions,
+      // a red route that draws on between t0 and t1 (film seconds, set by the compiler from the beat) and a marker that travels it.
+      // p.points = [{name, lon, lat}] (resolved by tools/compile.py from kit/gazetteer.json), p.route = [indexes into points]
+      const w = p.w ?? 4.2, d = p.d ?? 3.0, z = p.z0 ?? 0.02, pts = p.points || [], route = p.route || pts.map((_, i) => i);
+      const lons = pts.map(q => q.lon), lats = pts.map(q => q.lat);
+      const lat0 = lats.length ? Math.min(...lats) : 0, lat1 = lats.length ? Math.max(...lats) : 1, lon0 = lons.length ? Math.min(...lons) : 0, lon1 = lons.length ? Math.max(...lons) : 1;
+      const cosl = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), sx = Math.max(0.5, (lon1 - lon0) * cosl), sy = Math.max(0.5, lat1 - lat0);
+      const k = Math.min(w * 0.72 / sx, d * 0.66 / sy), cx = (lon0 + lon1) / 2, cy = (lat0 + lat1) / 2;
+      const xy = q => [(q.lon - cx) * cosl * k, (q.lat - cy) * k - d * 0.04];
+      const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * d / w); const g = c.getContext('2d'), CW = c.width, CH = c.height;
+      const toC = ([x, y]) => [(x / w + 0.5) * CW, (0.5 - y / d) * CH];
+      g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, CW, CH);
+      for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${150 + rnd() * 40},${120 + rnd() * 30},${70 + rnd() * 30},${0.05 + rnd() * 0.07})`; g.beginPath(); g.ellipse(rnd() * CW, rnd() * CH, 20 + rnd() * 90, 14 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+      const vg = g.createRadialGradient(CW / 2, CH / 2, CH * 0.3, CW / 2, CH / 2, CW * 0.75); vg.addColorStop(0, 'rgba(90,60,30,0)'); vg.addColorStop(1, 'rgba(90,60,30,0.45)'); g.fillStyle = vg; g.fillRect(0, 0, CW, CH);
+      const step = sx > 40 ? 10 : sx > 12 ? 5 : sx > 4 ? 2 : 1; g.strokeStyle = 'rgba(90,70,40,0.35)'; g.lineWidth = 1.5;
+      for (let lo = Math.ceil((cx - w / 2 / k / cosl) / step) * step; lo < cx + w / 2 / k / cosl; lo += step) { const [x0] = toC(xy({ lon: lo, lat: cy })); g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, CH); g.stroke(); }
+      for (let la = Math.ceil((cy - d / 2 / k) / step) * step; la < cy + d / 2 / k; la += step) { const [, y0] = toC(xy({ lon: cx, lat: la })); g.beginPath(); g.moveTo(0, y0); g.lineTo(CW, y0); g.stroke(); }
+      g.strokeStyle = '#5a3e22'; g.lineWidth = 10; g.strokeRect(14, 14, CW - 28, CH - 28); g.lineWidth = 3; g.strokeRect(30, 30, CW - 60, CH - 60);
+      const rx = CW - 110, ry = CH - 110; g.fillStyle = '#5a3e22'; g.beginPath(); g.moveTo(rx, ry - 60); g.lineTo(rx + 14, ry); g.lineTo(rx, ry + 60); g.lineTo(rx - 14, ry); g.closePath(); g.fill(); g.beginPath(); g.moveTo(rx - 60, ry); g.lineTo(rx, ry + 14); g.lineTo(rx + 60, ry); g.lineTo(rx, ry - 14); g.closePath(); g.fill(); g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('N', rx, ry - 70);
+      if (p.title) { g.fillStyle = '#7a2a1a'; g.fillRect(CW * 0.2, 44, CW * 0.6, 64); g.fillStyle = '#f7ecd2'; g.font = 'bold 40px Arial'; g.fillText(p.title, CW / 2, 90); }
+      const taken = [];                                   // labels step aside when two places are close: above, below, right, left
+      pts.forEach(q => { const [x, y] = toC(xy(q)); g.fillStyle = '#c23d33'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a1a10'; g.stroke(); });
+      pts.forEach(q => { const [x, y] = toC(xy(q)), txt = q.label || q.name; g.font = 'bold 34px Arial'; const tw = g.measureText(txt).width;
+        const tries = [[0, -24, 'center'], [0, 52, 'center'], [22, 12, 'left'], [-22, 12, 'right']];
+        let pick = tries[0];
+        for (const tr of tries) { const bx0 = tr[2] === 'center' ? x + tr[0] - tw / 2 : tr[2] === 'left' ? x + tr[0] : x + tr[0] - tw, by0 = y + tr[1] - 30;
+          if (!taken.some(b => bx0 < b[2] && bx0 + tw > b[0] && by0 < b[3] && by0 + 36 > b[1])) { pick = tr; taken.push([bx0, by0, bx0 + tw, by0 + 36]); break; } }
+        g.textAlign = pick[2]; g.lineWidth = 7; g.strokeStyle = '#f2e8cc'; g.fillStyle = '#2a1a10'; g.strokeText(txt, x + pick[0], y + pick[1]); g.fillText(txt, x + pick[0], y + pick[1]); });
+      g.textAlign = 'center';
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const paper = H.plane('map_paper', 'paper', w, d, [0, 0, z], new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), { flat: !p.wall });   // unlit: a map always reads, whatever the light
+      if (p.wall) { paper.position.copy(B2T([0, 0, (p.zz ?? 1.0) + d / 2])); }
+      // the route: a tube through the route points, revealed along its length; the marker rides its tip
+      const rp = route.map(i => pts[i]).filter(Boolean).map(q => { const [x, y] = xy(q); return p.wall ? B2T([x, -0.03, (p.zz ?? 1.0) + d / 2 + y]) : B2T([x, y, z + 0.03]); });
+      if (rp.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(rp, false, 'centripetal'); const tube = new THREE.TubeGeometry(curve, 240, Math.max(0.018, w * 0.007), 6, false);
+        const line = new THREE.Mesh(tube, glow(p.color || '#c23d33')); line.name = 'map_route'; line.userData.role = 'lamp'; line.userData.noExport = true; H.grp.add(line);
+        const full = tube.index.count, mk = new THREE.Group(); H.grp.add(mk);
+        const kind = p.marker || 'none', mcol = toon('#3a3a3a');
+        if (kind === 'ship') { const hull = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.1), toon('#6a4a30')); const sail = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.14), new THREE.MeshToonMaterial({ color: '#f2ead2', side: THREE.DoubleSide })); sail.position.y = 0.1; sail.rotation.y = Math.PI / 2; mk.add(hull, sail); }
+        else if (kind === 'plane') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.26, 8), mcol); b.rotation.z = Math.PI / 2; const wg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 0.3), mcol); mk.add(b, wg); mk.position.y = 0.08; }
+        else if (kind === 'truck' || kind === 'train') { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.1), toon(kind === 'train' ? '#2a2a30' : '#5a6040')); b.position.y = 0.04; mk.add(b); }
+        else if (kind === 'walk' || kind === 'army') { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6), mcol); pole.position.y = 0.11; const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.06), new THREE.MeshToonMaterial({ color: p.color || '#c23d33', side: THREE.DoubleSide })); fl.position.set(0.05, 0.19, 0); mk.add(pole, fl); }
+        mk.visible = kind !== 'none';
+        const t0 = p.t0, t1 = p.t1;
+        updaters.push((f, tt) => { let u = 1; if (t0 != null && t1 != null && t1 > t0) { u = Math.min(1, Math.max(0, (tt - t0) / (t1 - t0))); u = u * u * (3 - 2 * u); }
+          tube.setDrawRange(0, Math.max(6, Math.floor(full * u / 6) * 6)); const q = curve.getPointAt(Math.max(0.001, u)), tg = curve.getTangentAt(Math.max(0.001, u)); mk.position.set(q.x, q.y + (kind === 'plane' ? 0.08 : 0), q.z); mk.rotation.y = Math.atan2(-tg.z, tg.x); });
+        const end = curve.getPointAt(1); H.anchor(p.name + '_end', [end.x, -end.z, end.y]);
+      }
+      H.anchor(p.name, [0, 0, p.wall ? (p.zz ?? 1.0) + d / 2 : z]);
+    },
     ball(H, p) {        // leather football (old style: brown panels) or a modern white one (modern: true)
       const r = p.size ?? 0.11, c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
       g.fillStyle = p.modern ? '#f6f6f2' : '#9a5a2a'; g.fillRect(0, 0, 128, 64); g.strokeStyle = p.modern ? '#1a1a1a' : '#5a3010'; g.lineWidth = 3;

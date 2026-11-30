@@ -24,9 +24,16 @@ const outfitLib = await imp(path.join(CODE, 'outfit_lib.mjs'));
 for (const n of ['outfits_100', 'outfits_200', 'outfits_300', 'outfits_400', 'outfits_500']) await imp(path.join(CODE, n + '.mjs'));
 const bodies = await imp(path.join(CODE, 'bodies.mjs'));
 const grips = await imp(path.join(CODE, 'grips.mjs')).catch(() => ({}));
+const motion = await imp(path.join(ROOT, 'engine', 'templates', 'motion_styles', 'library.mjs')).catch(e => (console.warn('motion library:', e.message), { LIB: [] }));
 
 const outfits = {};
 for (const [k, o] of Object.entries(outfitLib.OUTFITS)) outfits[k] = { label: o.label, group: o.group, g: o.g, pal: o.pal };
+// story3d extras (kit/outfits_more.mjs, kit/gear_more.mjs): read by pattern, they import the character kit relatively
+const KITDIR = path.join(ROOT, 'kit');
+const moreOut = fs.readFileSync(path.join(KITDIR, 'outfits_more.mjs'), 'utf8');
+for (const m of moreOut.matchAll(/^O\('([^']+)', "?'?([^'"]+)'?"?, '([^']+)', '([muf])', \[([^\]]*)\]/gm)) outfits[m[1]] = { label: m[2], group: m[3], g: m[4], pal: (m[5].match(/'#[0-9a-fA-F]{6}'/g) || []).map(x => x.slice(1, -1)), more: true };
+const moreGear = fs.readFileSync(path.join(KITDIR, 'gear_more.mjs'), 'utf8');
+const moreHats = [...moreGear.matchAll(/^hat\('([^']+)'/gm)].map(m => m[1]), moreHelmets = [...moreGear.matchAll(/^helmet\('([^']+)'/gm)].map(m => m[1]);
 const cast = {};
 const sheetsDir = path.join(CODE, 'sheets');
 for (const f of fs.readdirSync(sheetsDir).filter(n => /^sheet\d+.*\.mjs$/.test(n)).sort()) {
@@ -43,9 +50,11 @@ const vocab = {
   forms: keys(bodies.FORMS),
   sizes: keys(bodies.SIZES),
   hair: keys(hair.HAIR_STYLES),
-  hats: [...new Set([...keys(wear.HATS2), ...keys(hair.HATS)])].sort(),
+  hats: [...new Set([...keys(wear.HATS2), ...keys(hair.HATS), ...moreHats])].sort(),
+  more_hats: moreHats,
+  more_helmets: moreHelmets,
   head_pieces: [...new Set([...keys(wear.PIECES2), ...keys(hair.PIECES)])].sort(),
-  helmets: keys(gear.HELMETS),
+  helmets: [...keys(gear.HELMETS), ...moreHelmets],
   masks: keys(gear.MASKS),
   beards: keys(face.BEARDS),
   staches: keys(face.STACHES),
@@ -54,6 +63,7 @@ const vocab = {
   outfits,
   cast,
   held_objects: keys(grips.GRIP_OBJECTS),
+  motions: Object.fromEntries(motion.LIB.map(m => [m.id, { action: m.action, feelings: m.feelings, energy: m.energy, views: m.views }])),
 };
 fs.mkdirSync(path.join(ROOT, 'catalog'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'catalog', 'vocab.json'), JSON.stringify(vocab, null, 1));

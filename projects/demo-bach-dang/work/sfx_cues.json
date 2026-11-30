@@ -1,0 +1,80 @@
+[
+{
+"t": 0.017,
+"name": "whoosh_long",
+"src": "camera",
+"db": -20.1
+},
+{
+"t": 4.483,
+"name": "whoosh_fast",
+"src": "camera",
+"db": -18.3
+},
+{
+"t": 5.267,
+"name": "pop",
+"src": "face",
+"db": -14.0
+},
+{
+"t": 5.35,
+"name": "hammer",
+"src": "card",
+"db": -21.9
+},
+{
+"t": 5.683,
+"name": "whoosh_fast",
+"src": "camera",
+"db": -18.4
+},
+{
+"t": 7.95,
+"name": "whoosh_long",
+"src": "camera",
+"db": -28.2
+},
+{
+"t": 10.203,
+"name": "crack",
+"src": "card",
+"db": -26.6
+},
+{
+"t": 10.203,
+"name": "impact",
+"src": "kick",
+"far": false,
+"indoor": false,
+"error": "operands could not be broadcast together with shapes (16800,) (57600,) "
+},
+{
+"t": 11.95,
+"name": "whoosh_long",
+"src": "camera",
+"db": -23.4
+},
+{
+"t": 14.743,
+"name": "cheer",
+"src": "card",
+"db": -32.2
+},
+{
+"t": 15.75,
+"name": "whoosh_long",
+"src": "camera",
+"db": -20.1
+},
+{
+"t": 18.4,
+"name": "steps",
+"dur": 0.9666666666666667,
+"src": "walk",
+"f": 552,
+"far": true,
+"indoor": false,
+"error": "operands could not be broadcast together with shapes (0,) (14400,) (0,) "
+}
+]

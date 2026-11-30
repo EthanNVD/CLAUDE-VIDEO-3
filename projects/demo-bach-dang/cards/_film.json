@@ -1,0 +1,23 @@
+{
+ "title": "Bạch Đằng 938",
+ "format": "vertical",
+ "music": {"mood": "heroic"},
+ "cast": {
+  "ngoquyen": {"label": "Ngô Quyền", "height": 1.78, "look": {"form": "chad", "outfit": "tuongTran", "helmet": "tranHelmet", "beard": "full", "stache": "handlebar"}},
+  "linh1": {"label": "lính Đại Việt", "height": 1.68, "look": {"form": "standard", "outfit": "linhTran", "hat": "khanXep", "hat_color": "#7a1f1a"}},
+  "linh2": {"label": "lính Đại Việt 2", "height": 1.66, "look": {"form": "noodle", "outfit": "linhTran", "colors": {"a": "#6a4a2a"}, "hat": "khanXep", "hat_color": "#7a1f1a"}},
+  "nongdan": {"label": "nông dân", "height": 1.62, "look": {"form": "dad", "outfit": "aoNau", "hat": "conical"}},
+  "trau": {"label": "con trâu", "look": {"animal": "buffalo"}}
+ },
+ "places": {
+  "bando": {"type": "outdoor", "ground": "dirt", "backdrop": "none", "light": "golden",
+            "items": [{"kind": "journey_map", "id": "map", "at": [0, 1.5], "title": "SÔNG BẠCH ĐẰNG 938", "route": ["Guangzhou", "Hong Kong", "Bạch Đằng"], "points": ["Thăng Long"], "marker": "ship"}]},
+  "song": {"type": "outdoor", "ground": "mud", "backdrop": "hills", "light": "dusk",
+           "items": [{"kind": "river", "at": [0, 7], "len": 40, "w": 7}, {"kind": "coc_bach_dang", "id": "coc", "at": [0, 6.5], "n": 26, "w": 16},
+                     {"kind": "boat", "id": "thuyen", "at": [-2.5, 7.5], "rot": 15, "len": 5, "roof": true}, {"kind": "boat", "at": [3, 8.2], "rot": -20, "len": 4.5},
+                     {"kind": "flagpole", "at": [-3.6, 2.4], "colors": ["#c23d33", "#e8b830"]}, {"kind": "bamboo", "at": [4.2, 2.8]}, {"kind": "rock", "at": [-4.5, 1.2]}]},
+  "lang": {"type": "outdoor", "ground": "dirt", "backdrop": "hills", "light": "morning",
+           "items": [{"kind": "house_vn", "at": [-3.5, 7]}, {"kind": "banyan", "at": [4, 6]}, {"kind": "rice_field", "at": [0, 12], "w": 14, "d": 5},
+                     {"kind": "haystack", "at": [-5, 3.5]}, {"kind": "bamboo_fence", "at": [2, 4.2], "len": 4}, {"kind": "well", "at": [-1.8, 4.5]}]}
+ }
+}

@@ -825,8 +825,17 @@
     1.0,
     0.0
    ],
-   "walk": true,
-   "move_s": 0.8
+   "move_s": 1.069872935994529,
+   "pose": "m:walk/A+props",
+   "view": "side",
+   "dir": -1,
+   "linear": true
+  },
+  {
+   "who": "tommy",
+   "at": 494,
+   "pose": "stand",
+   "view": "34"
   },
   {
    "who": "fritz",
@@ -836,8 +845,17 @@
     1.0,
     0.0
    ],
-   "walk": true,
-   "move_s": 0.8
+   "move_s": 1.624324398655058,
+   "pose": "m:walk/A+props",
+   "view": "side",
+   "dir": -1,
+   "linear": true
+  },
+  {
+   "who": "fritz",
+   "at": 510,
+   "pose": "stand",
+   "view": "34"
   },
   {
    "who": "tommy",
@@ -852,8 +870,8 @@
   {
    "who": "tommy",
    "visible": true,
-   "view": "34",
-   "pose": "cheer",
+   "view": "front",
+   "pose": "m:cheer/A+props",
    "face": "k:laugh",
    "dir": 1,
    "at": 539
@@ -861,8 +879,8 @@
   {
    "who": "fritz",
    "visible": true,
-   "view": "34",
-   "pose": "point_out",
+   "view": "front",
+   "pose": "m:laugh/A+props",
    "face": "k:happy",
    "dir": -1,
    "at": 539
@@ -894,6 +912,7 @@
  ],
  "moods": [],
  "kicks": [],
+ "transitions": [],
  "tween": {
   "frames": 4,
   "ease": "out"

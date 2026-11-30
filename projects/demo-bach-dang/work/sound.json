@@ -1,0 +1,64 @@
+{
+ "cues": [
+  {
+   "t": 5.35,
+   "id": "hammer",
+   "gain": null,
+   "dur": null,
+   "beat": 2
+  },
+  {
+   "t": 10.203,
+   "id": "crack",
+   "gain": null,
+   "dur": null,
+   "beat": 3
+  },
+  {
+   "t": 14.743,
+   "id": "cheer",
+   "gain": null,
+   "dur": null,
+   "beat": 4
+  }
+ ],
+ "places": {
+  "1": "bando",
+  "2": "song",
+  "3": "song",
+  "4": "song",
+  "5": "lang"
+ },
+ "beats": [
+  [
+   1,
+   0.0,
+   4.1,
+   "bando"
+  ],
+  [
+   2,
+   4.1,
+   8.1,
+   "song"
+  ],
+  [
+   3,
+   8.1,
+   12.1,
+   "song"
+  ],
+  [
+   4,
+   12.1,
+   15.9,
+   "song"
+  ],
+  [
+   5,
+   15.9,
+   20.3,
+   "lang"
+  ]
+ ]
+}

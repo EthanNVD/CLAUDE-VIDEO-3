@@ -44,6 +44,7 @@ Each file is a JSON list of beats. A beat = one clause of the narration = one pi
 | `music` | no | the film's melody for this beat: `low` (the low point), `build`, `silence`, `hit`, `hook`, `payoff` (`catalog/SOUNDS.md`) |
 | `mood` | no | a colour wash at the cut: `warm_up`, `warm_glow`, `gold_wash`, `cool_blue`, `cold`, `flash_red`, `spot_hero`, `dark` |
 | `kick` | no | a word (or list of words) where the camera shakes (impact, explosion, slam) |
+| `transition` | no | a drawn transition over THIS beat's cut: `dip` (fade through black: time passes, a new chapter), `iris` (circle closes: end of an episode), `wipe` (band sweeps: change of side or place), `flash` (white: a shock, an explosion, a memory), `steam`, `wheel`. Use it on 1 beat in 6 at most; plain cuts are the style. |
 | `chapter` | no | the title of a YouTube chapter that starts on this beat (horizontal videos) |
 | `revisit` | no | `true` = this beat may repeat the previous beat's shot on purpose (a callback) |
 
@@ -55,13 +56,13 @@ Each file is a JSON list of beats. A beat = one clause of the narration = one pi
 | `view` | `front`, `34`, `side`, `back` | which drawing. `34` (three-quarter) is the natural acting view; `back` = walking away; `side` = profile. |
 | `dir` | `1` (faces right) / `-1` (faces left) | |
 | `facing` | another cast id | turns this person toward that one (sets `dir`, and `view: 34` if it was `front`) |
-| `pose` | `catalog/ACTING.md` | `stand`, `point_out`, `point_up`, `hands_hips`, `hold_out`, `hold_up`, `reach_up`, `shrug`, `cheer`, `clap`, `write`, `lean_in`, `bend_down`, `crouch`, `kneel`, `sit`, `sit_chair`, `push`, `hand_mouth`, `flinch`, `knock`, `heave`, `lie_flat` ... and motion moves `m:<id>` |
+| `pose` | `catalog/ACTING.md` | `stand`, `point_out`, `point_up`, `hands_hips`, `hold_out`, `hold_up`, `reach_up`, `shrug`, `cheer`, `clap`, `write`, `lean_in`, `bend_down`, `crouch`, `kneel`, `sit`, `sit_chair`, `push`, `hand_mouth`, `flinch`, `knock`, `heave`, `lie_flat` ... and **animated motions** `m:<action>` - `m:hammer`, `m:cheer`, `m:walk`, `m:run`, `m:eat`, `m:drink`, `m:write`, `m:phone`, `m:dig`, `m:ladder`, `m:horse` (rides a horse), `m:bike`, `m:drive` (a car), `m:fish`, `m:sword`, `m:revolver`, `m:handshake`, `m:fall`, `m:jump`, `m:sneak`, `m:laugh`, `m:facepalm` ... 61 actions (`catalog/ACTING.md`, pictures `catalog/pictures/motions_*.jpg`). The compiler picks style A/B/C from the face and switches to the view the motion is drawn in; the motion brings its own things (the bike, the ladder, the horse). **Animals** (`look.animal`) use `stand`, `run`, `eat`, `lie`, `sit`, `fly`. |
 | `face` | `catalog/ACTING.md` | memes (`smug`, `jawdrop`, `terrified`, `rage`, `money`, `sus`, `cool`, `deadInside`, `delight` ...) and kit faces `k:happy`, `k:sad`, `k:angry`, `k:surprised`, `k:nervous`, `k:think`, `k:smirk`, `k:laugh`, `k:scared`, `k:proud` ... |
 | `prop` + `hand` | a held object: `box`, `bag`, `lantern`, `torch`, `scroll`, `sign`, `sword`, `spear`, `shield`, `staff`, `pole`, `hammer`, `shovel`, `broom`, `bucket`, `pointer`, `handles`; hand `R` or `L` | drawn in the hand |
 
 ### `acts[]` - on a word inside the beat
 `{"on": "<words inside this beat>", "who": "<cast id on stage>", ...}` with any of: `pose`, `face`, `view`, `dir`, `prop`,
-`hand`, `to` (walk to a spot: `"to": "left"`, `"walk": true`, `"seconds": 0.8`), `exit: true` (leaves the picture),
+`hand`, `to` (walk to a spot: `"to": "left"`, `"walk": true`, `"seconds": 0.8`; `"walk": "A"` / `"B"` / `"C"` = an animated walk, or `"m:run/A"`, `"m:sneak/B"`), `exit: true` (leaves the picture),
 `say: "<words>"` (lip-sync this person on those words - for quoted lines).
 **Face changes are the strongest acting tool**: put one on every emotional word (afraid, laugh, angry, surprised, proud).
 
@@ -142,6 +143,13 @@ Target mix over a video: W+L 30-40 %, M 15-25 %, C 15-25 %, O 10-15 %, P+A 10-20
  "acts": [{"on": "bò qua", "who": "pow1", "to": "right", "walk": true, "seconds": 2.0}],
  "shots": [{"frame": "W", "of": "pow1", "move": "track_right", "height": -0.2}]}
 ```
+**A map moment (a journey, a front line, where it happened)** - the place has a `journey_map` item (`playbook/03-preproduction.md` §4); its route draws during THIS beat:
+```json
+{"at": "Năm 938, quân Nam Hán", "idea": "the enemy fleet sails from Guangzhou to the Bach Dang river", "place": "bando", "cast": {},
+ "shots": [{"frame": "A", "of": "map", "move": "crane_down"}]}
+```
+**Animals and riders**: a buffalo grazing `"trau": {"spot": "center", "pose": "eat"}`; a messenger on horseback `"pose": "m:horse"`; a war elephant `"look": {"animal": "elephant", "war": true}`.
+
 **Power / threat**: `{"frame": "L", "of": "commandant", "move": "crane_up"}` with face `rage` or `smug`.
 **Defeat / small**: `{"frame": "H", "of": "pow1"}` with face `deadInside`, pose `crouch`.
 

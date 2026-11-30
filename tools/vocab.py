@@ -14,6 +14,8 @@ SIZES = _V["sizes"]
 HAIRS = set(_V["hair"])
 HATS = set(_V["hats"])
 HELMETS = _V["helmets"]
+MORE_HATS = set(_V.get("more_hats", []))
+MORE_HELMETS = set(_V.get("more_helmets", []))
 BEARDS = _V["beards"]
 STACHES = _V["staches"]
 ACCESSORIES = _V["accessories"]
@@ -21,6 +23,9 @@ OUTFITS = _V["outfits"]
 CAST_SHEETS = set(_V["cast"])
 HELD = _V["held_objects"]
 VIEWS = ["front", "34", "side", "back"]
+# 2D animals (kit/animals.mjs): kind -> default height (m); their poses
+ANIMALS = {"horse": 1.7, "buffalo": 1.45, "elephant": 2.9, "dog": 0.6, "chicken": 0.42, "pigeon": 0.32, "pig": 0.75}
+ANIMAL_POSES = ["stand", "run", "eat", "lie", "sit", "fly"]
 
 # our light names -> (engine preset, override of its colours). Pick by the story clock and the mood of the place.
 LIGHTS = {
@@ -95,6 +100,48 @@ MUSIC_SECTIONS = ["hook", "story", "low", "build", "silence", "hit", "payoff"]
 FX_KINDS = ["glint", "glow", "shine", "coin_glint", "spark", "dust_puff", "dust_hit", "smoke", "steam", "paper_flutter", "letter",
             "knock", "stamp", "hit", "clank", "kick", "sweat", "drop", "ink", "scream", "ring", "sound"]
 MOODS = ["warm_up", "warm_glow", "gold_wash", "cool_blue", "cold", "flash_red", "red", "spot_hero", "dark"]
+
+
+# ANIMATED MOTIONS (the RicksClips motion library, engine/templates/motion_styles): "pose": "m:<action>" or "m:<action>/<A|B|C>"
+MOTIONS = _V.get("motions", {})
+MOTION_ACTIONS = sorted({m["action"] for m in MOTIONS.values()})
+FACE_FEELING = {  # our faces -> the motion library's feeling words
+    "k:happy": "happy", "delight": "happy", "k:laugh": "happy", "giggle": "happy", "k:excited": "excited", "hype": "excited",
+    "k:proud": "proud", "proud": "proud", "smug": "smug", "k:smirk": "smug", "k:smug": "smug", "cool": "cool", "gloat": "smug",
+    "k:scared": "scared", "terrified": "scared", "k:nervous": "nervous", "awkward": "awkward", "k:nervousSmile": "nervous", "eek": "panic",
+    "scream": "panic", "k:shocked": "surprised", "k:surprised": "surprised", "jawdrop": "surprised", "amazed": "surprised",
+    "k:angry": "angry", "rage": "angry", "k:furious": "furious", "angryFist": "angry", "fury": "angry", "k:frustrated": "annoyed",
+    "k:sad": "sad", "k:crying": "sad", "wail": "sad", "deadInside": "dead inside", "k:sleepy": "tired", "tired": "tired",
+    "sus": "suspicious", "k:skeptical": "suspicious", "judging": "suspicious", "k:think": "thinking", "k:concentrate": "determined",
+    "confused": "confused", "k:confused": "confused", "curious": "curious", "standard": "neutral", "k:standard": "neutral",
+}
+
+
+def pick_motion(action, face=None, view=None):
+    """the best style of an action for a face and a camera view (like the library's own pick())"""
+    feel = FACE_FEELING.get(face or "", None)
+    best, best_s = None, -99
+    for k, m in MOTIONS.items():
+        if m["action"] != action:
+            continue
+        s = 0.0
+        if feel and feel in m["feelings"]:
+            s += 3 - 0.5 * m["feelings"].index(feel)
+        if view:
+            s += 2 if view in m["views"] else -1
+        if s > best_s:
+            best, best_s = k, s
+    return best
+
+
+def motion_view(mid, view):
+    """the view a motion can be drawn in, closest to the wanted one"""
+    vs = MOTIONS.get(mid, {}).get("views", ["side", "front"])
+    if view in vs:
+        return view
+    if view == "34" and "front" in vs:
+        return "front"
+    return "side" if "side" in vs else vs[0]
 
 
 def close_names(name, pool, n=6):

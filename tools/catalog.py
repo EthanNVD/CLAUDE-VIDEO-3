@@ -71,6 +71,18 @@ def poses(rend):
     return run_gallery("poses", {"_studio": STUDIO}, cast, shots, names, 40, 8, "POSES - write the name in \"pose\" (view 34)", rend)
 
 
+def motions(rend):
+    """every animated motion, three moments of it (0.3 s, 0.8 s, 1.4 s), in the view it is drawn in"""
+    cast = {"m": {"label": "motion model", "height": 1.7, "look": {"form": "standard", "outfit": "ww1", "colors": {"a": "#5a6a8a"}}}}
+    shots, labels = [], []
+    for mid, m in sorted(V["motions"].items()):
+        view = m["views"][0]
+        for k, t in enumerate((0.3, 0.8, 1.4)):
+            shots.append({"place": "_studio", "cast": {"m": {"pos": [0, 0.6, 0], "pose": f"m:{mid}@={t}" + ("" if m["action"] == "lantern" else "+props"), "face": "standard", "view": view}}, "cam": person_cam(1.7, "W")})
+            labels.append(f"m:{mid} [{view}] {', '.join(m['feelings'][:2])}" if k == 0 else f"  {t} s")
+    return run_gallery("motions", {"_studio": STUDIO}, cast, shots, labels, 48, 12, "ANIMATED MOTIONS - \"pose\": \"m:<action>\" or \"m:<action>/<style>\" (3 moments each)", rend)
+
+
 def outfits(rend):
     keys = sorted(V["outfits"], key=lambda k: (V["outfits"][k]["group"], k))
     made = []
@@ -108,34 +120,37 @@ ITEM_OPTS = {"gate": {"text": "STALAG VIII-B", "barbed": True}, "sign": {"text":
              "signpost": {"signs": ["BERLIN", "HÀ NỘI"]}, "crate": {"n": 2, "text": "RED CROSS"}, "parcel": {"mark": "cross"},
              "board_game": {"text": "GAME"}, "hut": {"lit": True, "chimney": True}, "watchtower": {"lit": False},
              "flagpole": {"colors": ["#c23d33", "#f2f2f2"]}, "chest": {"open": True}, "bowl": {"rice": True}, "basket": {"fill": "#e0453a"},
-             "cart": {"load": "hay"}, "boat": {"roof": True}, "market_stall": {}, "rice_field": {"w": 6, "d": 4}, "river": {"len": 10, "w": 3}}
+             "cart": {"load": "hay"}, "cong_lang": {"text": "LÀNG ĐÔNG NGẠC"}, "pho_hanoi": {"signs": ["HIỆU THUỐC", "TẠP HÓA", "MAY MẶC", "CÀ PHÊ"]}, "boat": {"roof": True}, "market_stall": {}, "rice_field": {"w": 6, "d": 4}, "river": {"len": 10, "w": 3}}
 SKIP_ITEMS = {"grass", "flowers"}
 
 
 def items(rend):
     src = (ROOT / "kit" / "story_kit.js").read_text(encoding="utf-8")
     kinds = [k for k in re.findall(r"^\s{4}(\w+)\(H, p\) \{", src, re.M) if k not in SKIP_ITEMS]
-    lay_items = []
-    for i, k in enumerate(kinds):
-        lay_items.append({"kind": k, "id": k, "at": [(i % 10) * 40.0, (i // 10) * 40.0], **ITEM_OPTS.get(k, {})})
-    place = {"type": "outdoor", "ground": "grass", "backdrop": "none", "light": "day", "items": lay_items}
+    places, where = {}, {}
+    for g in range(0, len(kinds), 16):                 # 16 items per place on a 4x4 grid, 32 m apart: inside the ground and the sky
+        pid = f"items{g // 16}"
+        lay_items = []
+        for i, k in enumerate(kinds[g:g + 16]):
+            lay_items.append({"kind": k, "id": k, "at": [(i % 4 - 1.5) * 32.0, (i // 4) * 32.0 + 6], **ITEM_OPTS.get(k, {})})
+            where[k] = pid
+        places[pid] = {"type": "outdoor", "ground": "grass", "backdrop": "none", "light": "day", "items": lay_items}
     # boxes of every item, from the same code that draws them
     from make import gallery_film as gf
-    fj, _, _ = gf(BUILD / "items_probe", {"items": place}, {}, [{"place": "items", "cast": {}, "cam": ([0, -5, 2], [0, 0, 1], 24)}])
-    geo = run_anchors(BUILD / "items_probe", [("items", "items")], Problems()).get("items", {})
-    BX = geo.get("boxes", {})
+    gf(BUILD / "items_probe", places, {}, [{"place": pid, "cast": {}, "cam": ([0, -5, 2], [0, 0, 1], 24)} for pid in places])
+    geo = run_anchors(BUILD / "items_probe", [(pid, pid) for pid in places], Problems())
     shots, labels = [], []
     for k in kinds:
-        b = BX.get(k)
+        b = geo.get(where[k], {}).get("boxes", {}).get(k)
         if not b:
             continue
         c, s = b["c"], b["s"]
         big = max(s)
         pos, aim, lens = CAM.place(c, big, 20) if big > 2.2 else CAM.thing(c, s, 25)
-        shots.append({"place": "items", "cast": {}, "cam": (pos, aim, lens)})
+        shots.append({"place": where[k], "cast": {}, "cam": (pos, aim, lens)})
         opts = ", ".join(f"{kk}" for kk in ITEM_OPTS.get(k, {}))
         labels.append(k + (f" ({opts})" if opts else ""))
-    return run_gallery("items", {"items": place}, {}, shots, labels, 40, 8, "PLACE ITEMS - {\"kind\": \"<name>\", \"at\": [x, y]}", rend)
+    return run_gallery("items", places, {}, shots, labels, 40, 8, "PLACE ITEMS - {\"kind\": \"<name>\", \"at\": [x, y]}", rend)
 
 
 # ------------------------------------------------------------------------------------------------ markdown
@@ -161,11 +176,18 @@ def write_cast_md():
           "## Hair (`hair`, colour with `hair_color`)", "", ", ".join(f"`{h}`" for h in V["hair"]), "",
           "## Face gear", "", "`beard`: " + ", ".join(f"`{h}`" for h in V["beards"]), "", "`stache`: " + ", ".join(f"`{h}`" for h in V["staches"]), "",
           "`acc` (list): " + ", ".join(f"`{h}`" for h in V["accessories"]), "",
+          "## Animals (`\"look\": {\"animal\": \"<kind>\"}`, optional `color`, elephant `\"war\": true` = with a howdah)", "",
+          "`horse` (1.7 m), `buffalo` (water buffalo, 1.45 m), `elephant` (2.9 m), `dog` (0.6 m), `chicken`, `pigeon` (can `fly`), `pig`.",
+          "Poses: `stand`, `run`, `eat`, `lie`, `sit` (dog), `fly` (pigeon); walking = `\"to\": <spot>, \"walk\": true`. Pictures: `catalog/pictures/animals_1.jpg`.",
+          "A RIDER on a horse: the person's pose `m:horse` draws the horse under them.", "",
           "## Era and country hints", "",
           "| story | outfits to start from |", "|---|---|",
-          "| WW2 soldiers / officers / POWs | `ww2Soldier`, `armyOfficer`, `navyOfficer`, `bomberPilot`, `prisoner`; recolour per army |",
-          "| WW1 | `ww1` (recolour: British khaki, German field grey, French horizon blue) |",
-          "| Vietnam, East & Southeast Asia | groups `East and Southeast Asia`, `Asia`, `World`: `aoDai`, farmers with `conical` hat, monks |",
+          "| WW2 armies | `linhDuc` + `stahlhelm`, `siQuanDuc` + `officerCap`; `linhAnh` + `brodie`, `siQuanAnh`; `linhMy` + `m1`; `linhXo` + `ssh40`; `linhNhat` + `type90`/`japCap`; `linhPhap` + `adrian`/`kepi`, `siQuanPhap`; `tuBinh` (POW); also `ww2Soldier`, `armyOfficer`, `navyOfficer`, `bomberPilot`, `prisoner` |",
+          "| WW1 | `ww1` (recolour: British khaki, German field grey, French horizon blue) + `brodie`, `stahlhelm`, `adrian` |",
+          "| Vietnam (everyday, court) | `aoBaBa`, `aoNau`, `aoTuThan` + `nonQuaiThao`, `aoThe` + `khanXep`, `aoDaiNam` + `khanDong`, `aoDai` (women), `thayDo`, `quanNguyen` + `muCanhChuon`, `vuaNguyen`; farmers with `conical`, `khanRan` |",
+          "| Vietnam, Ly-Tran / ancient wars | `tuongTran` + `tranHelmet`, `linhTran` + `khanXep` (red) |",
+          "| Vietnam war 1945-1975 | `vietMinh` + `muCoi`, `boDoi` + `muCoi`/`muTaiBeo`, `duKich` + `khanRan`, `linhMyVN` + `m1`, `linhPhap` (colonial) |",
+          "| East & Southeast Asia | groups `East and Southeast Asia`, `Asia`, `World`: `hanfu`, `qing`, `kimono`, `hanbok`, `samurai`, monks |",
           "| Imperial China / Japan / Korea | `hanRobe`, `kimono`, hair `queue`/`topknot`/`sangtu`, hats `nemes`... see groups `Asia`, `Ancient` |",
           "| Medieval Europe | group `Medieval`: `knight`, `king`, `queen`, `peasant`, `monk`, `jester`, `archer` |",
           "| 1500-1800 | group `1500-1800`: `redcoat`, musketeers, `powderWig`, `tricorn` |",
@@ -194,6 +216,14 @@ def write_acting_md():
         if names:
             L.append(f"**{s}** faces: " + ", ".join(f"`{n}`" for n in names))
             L.append("")
+    L += ["## Animated motions (`\"pose\": \"m:<action>\"`, the compiler picks style A/B/C from the face; or `\"m:<action>/<style>\"`)", "",
+          "Pictures: `catalog/pictures/motions_N.jpg` (three moments of each). Options: `m:hammer/A@0.4` starts 0.4 s into the move, `m:sit/B@=1.0` freezes at 1.0 s.",
+          "Motions are drawn in `side` and/or `front` view; the compiler switches the view when needed. Walk with a motion: `{\"to\": \"left\", \"walk\": \"A\"}` (A/B/C or `\"m:run/A\"`, `\"m:sneak/B\"`).", "",
+          "| action | styles (feelings) |", "|---|---|"]
+    by = {}
+    for mid, m in sorted(V["motions"].items()):
+        by.setdefault(m["action"], []).append(f"`{mid}` ({', '.join(m['feelings'][:3])})")
+    L += [f"| `{a}` | {'; '.join(v)} |" for a, v in sorted(by.items())] + [""]
     L += ["| feeling | face |", "|---|---|",
           "| happy, relieved | `k:happy`, `delight`, `k:laugh` |", "| proud, smug, clever | `k:proud`, `smug`, `k:smirk`, `cool` |",
           "| surprised, shocked | `k:surprised`, `jawdrop`, `k:shocked`, `amazed` |", "| afraid | `k:scared`, `terrified`, `k:nervous` |",
@@ -206,11 +236,11 @@ def write_acting_md():
 def main():
     a = sys.argv[1:]
     rend = renderer(a[a.index("--renderer") + 1] if "--renderer" in a else "auto")
-    only = set((a[a.index("--only") + 1] if "--only" in a else "faces,poses,outfits,headwear,items").split(","))
+    only = set((a[a.index("--only") + 1] if "--only" in a else "faces,poses,motions,outfits,headwear,items").split(","))
     PICS.mkdir(parents=True, exist_ok=True)
     write_cast_md()
     write_acting_md()
-    for name, fn in (("faces", faces), ("poses", poses), ("headwear", headwear), ("items", items), ("outfits", outfits)):
+    for name, fn in (("faces", faces), ("poses", poses), ("motions", motions), ("headwear", headwear), ("items", items), ("outfits", outfits)):
         if name in only:
             fn(rend)
 

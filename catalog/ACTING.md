@@ -48,6 +48,75 @@ Kit faces (smooth, the default acting set): `k:aim`, `k:angry`, `k:annoyed`, `k:
 
 **monster** faces: `blob`, `booo`, `cyclops`, `demon`, `goblin`, `patchwork`, `roar`, `shy`, `skull`, `swamp`, `troll`, `werewolf`
 
+## Animated motions (`"pose": "m:<action>"`, the compiler picks style A/B/C from the face; or `"m:<action>/<style>"`)
+
+Pictures: `catalog/pictures/motions_N.jpg` (three moments of each). Options: `m:hammer/A@0.4` starts 0.4 s into the move, `m:sit/B@=1.0` freezes at 1.0 s.
+Motions are drawn in `side` and/or `front` view; the compiler switches the view when needed. Walk with a motion: `{"to": "left", "walk": "A"}` (A/B/C or `"m:run/A"`, `"m:sneak/B"`).
+
+| action | styles (feelings) |
+|---|---|
+| `bike` | `bike/A` (happy, neutral, calm); `bike/B` (scared, panic, late); `bike/C` (tired, sad, defeated) |
+| `bin` | `bin/A` (panic, scared); `bin/B` (defeated, sad, dead inside); `bin/C` (calm, silly, bored) |
+| `board` | `board/A` (smug, proud, calm); `board/B` (confused, awkward, nervous); `board/C` (angry, impatient) |
+| `button` | `button/A` (smug, proud, cool); `button/B` (panic, scared, angry); `button/C` (nervous, scared, suspicious) |
+| `carry` | `carry/A` (happy, proud, neutral); `carry/B` (tired, defeated, old); `carry/C` (nervous, scared, careful) |
+| `cheer` | `cheer/A` (happy, excited, proud); `cheer/B` (smug, cool, determined); `cheer/C` (bored, neutral, dead inside) |
+| `counter` | `counter/A` (happy, calm, neutral); `counter/B` (nervous, sad, strain); `counter/C` (angry, impatient) |
+| `crawl` | `crawl/A` (happy, silly, neutral); `crawl/B` (sneaky, determined, careful); `crawl/C` (scared, panic, terrified) |
+| `desk` | `desk/A` (bored, tired, neutral); `desk/B` (cool, smug, lazy); `desk/C` (tired, nervous, awkward) |
+| `dig` | `dig/A` (happy, eager, neutral); `dig/B` (tired, sad, bored); `dig/C` (angry, furious, late) |
+| `dragged` | `dragged/A` (panic, scared, angry); `dragged/B` (calm, bored, defeated); `dragged/C` (happy, silly) |
+| `drink` | `drink/A` (smug, proud, calm); `drink/B` (tired, silly, determined); `drink/C` (surprised, panic, scared) |
+| `drive` | `drive/A` (calm, smug, cool); `drive/B` (angry, impatient); `drive/C` (scared, nervous, panic) |
+| `ears` | `ears/A` (annoyed, strain, angry); `ears/B` (silly, happy, bored); `ears/C` (scared, panic) |
+| `eat` | `eat/A` (calm, happy, smug); `eat/B` (hungry, silly, impatient); `eat/C` (disgusted, scared, surprised) |
+| `facepalm` | `facepalm/A` (annoyed, sad, defeated); `facepalm/B` (angry, annoyed); `facepalm/C` (tired, bored, dead inside) |
+| `fall` | `fall/A` (surprised, silly, neutral); `fall/B` (surprised, scared); `fall/C` (dead inside, tired, defeated) |
+| `fish` | `fish/A` (calm, bored, neutral); `fish/B` (surprised, strain, excited); `fish/C` (tired, bored, awkward) |
+| `freefall` | `freefall/A` (panic, scared); `freefall/B` (calm, bored, dead inside); `freefall/C` (determined, strain, silly) |
+| `hammer` | `hammer/A` (proud, calm, neutral); `hammer/B` (angry, furious, late); `hammer/C` (silly, nervous, unlucky) |
+| `handshake` | `handshake/A` (happy, proud, friendly); `handshake/B` (smug, strain, silly); `handshake/C` (awkward, confused) |
+| `horse` | `horse/A` (proud, smug, calm); `horse/B` (scared, panic); `horse/C` (confused, awkward, silly) |
+| `idle` | `idle/A` (neutral, calm); `idle/B` (impatient, angry); `idle/C` (bored, tired, shy) |
+| `inspect` | `inspect/A` (smug, proud, curious); `inspect/B` (curious, determined, confused); `inspect/C` (scared, nervous, panic) |
+| `jail` | `jail/A` (angry, panic, impatient); `jail/B` (sad, defeated, bored); `jail/C` (smug, silly, awkward) |
+| `jump` | `jump/A` (happy, eager, neutral); `jump/B` (scared, surprised, terrified); `jump/C` (happy, in love, proud); `jump/joy` (excited, happy) |
+| `kneel` | `kneel/A` (sad, despair, defeated); `kneel/B` (heroic, cool, proud); `kneel/C` (tired, defeated, dead inside) |
+| `ladder` | `ladder/A` (happy, eager, neutral); `ladder/B` (scared, nervous); `ladder/C` (tired, old, defeated) |
+| `lantern` | `lantern/A` (nervous, suspicious, curious); `lantern/B` (determined, angry, proud); `lantern/C` (scared, panic) |
+| `laugh` | `laugh/A` (happy, silly); `laugh/B` (smug, silly, mean); `laugh/C` (happy, excited, silly) |
+| `lean` | `lean/A` (cool, smug, calm); `lean/B` (tired, sad, defeated); `lean/C` (nervous, awkward, silly) |
+| `lie` | `lie/A` (calm, cool, happy); `lie/B` (tired, sad, defeated); `lie/C` (panic, silly, strain) |
+| `peek` | `peek/A` (sneaky, smug, suspicious); `peek/B` (nervous, awkward, silly); `peek/C` (scared, panic, surprised) |
+| `phew` | `phew/A` (relieved, nervous); `phew/B` (hot, tired, panic); `phew/C` (tired, defeated, sad) |
+| `phone` | `phone/A` (smug, cool, happy); `phone/B` (scared, nervous, awkward); `phone/C` (angry, panic, impatient) |
+| `pour` | `pour/A` (happy, proud, determined); `pour/B` (nervous, suspicious, curious); `pour/C` (strain, tired, panic) |
+| `push` | `push/A` (determined, neutral, angry); `push/B` (smug, cool, proud); `push/C` (tired, panic, defeated) |
+| `queue` | `queue/A` (calm, bored, neutral); `queue/B` (angry, impatient); `queue/C` (tired, sad, defeated) |
+| `react` | `react/backaway` (scared, suspicious); `react/confused` (confused, thinking); `react/dance` (happy, excited); `react/fury` (angry, furious); `react/hide` (scared, sneaky, shy); `react/huff` (angry, offended, proud); `react/idea` (thinking, eager); `react/knees` (scared, nervous); `react/sigh` (sad, tired, bored); `react/sob` (sad, despair); `react/stomp` (angry, tantrum) |
+| `revolver` | `revolver/A` (cool, determined, angry); `revolver/B` (scared, nervous, panic); `revolver/C` (awkward, strain, silly) |
+| `rope` | `rope/A` (strain, determined, nervous); `rope/B` (scared, panic); `rope/C` (happy, silly, excited) |
+| `run` | `run/A` (determined, angry, eager); `run/B` (scared, panic, terrified); `run/C` (sneaky, cool, smug) |
+| `shrug` | `shrug/A` (confused, neutral); `shrug/B` (smug, cool, bored); `shrug/C` (confused, sad, nervous) |
+| `sit` | `sit/A` (happy, tired, neutral); `sit/B` (nervous, old, scared); `sit/C` (cool, smug, proud) |
+| `sleep` | `sleep/A` (calm, happy, neutral); `sleep/B` (angry, restless, annoyed); `sleep/C` (scared, nervous, panic) |
+| `smoke` | `smoke/A` (smug, proud, cool); `smoke/B` (nervous, awkward, silly); `smoke/C` (angry, cool, determined) |
+| `sneak` | `sneak/A` (smug, silly, sneaky); `sneak/B` (scared, nervous, surprised); `sneak/C` (panic, sneaky, awkward) |
+| `spear` | `spear/A` (determined, angry, proud); `spear/B` (scared, nervous); `spear/C` (angry, excited, heroic) |
+| `sunset` | `sunset/A` (calm, sad, neutral); `sunset/B` (happy, proud, excited); `sunset/C` (calm, silly, bored) |
+| `sweep` | `sweep/A` (happy, in love, neutral); `sweep/B` (bored, tired, sad); `sweep/C` (angry, impatient) |
+| `sword` | `sword/A` (proud, heroic, determined); `sword/B` (scared, panic, silly); `sword/C` (tired, strain, defeated) |
+| `thrown` | `thrown/A` (defeated, sad, surprised); `thrown/B` (panic, silly, awkward); `thrown/C` (smug, cool, proud) |
+| `thumbs` | `thumbs/A` (cool, smug, calm); `thumbs/B` (happy, excited, silly); `thumbs/C` (bored, sarcastic, dead inside) |
+| `turn` | `turn/A` (surprised, shocked); `turn/B` (silly, confused, happy); `turn/C` (suspicious, sneaky, angry) |
+| `wait` | `wait/A` (impatient, angry, neutral); `wait/B` (nervous, worried, scared); `wait/C` (bored, tired, sad) |
+| `walk` | `walk/A` (happy, eager, neutral); `walk/B` (proud, smug, cool); `walk/C` (nervous, shy, silly); `walk/pace` (thinking, worried); `walk/sad` (sad, tired, defeated); `walk/skip` (happy, in love, excited) |
+| `wave` | `wave/A` (happy, friendly, excited); `wave/B` (shy, nervous, awkward); `wave/C` (panic, excited, impatient) |
+| `wheel` | `wheel/A` (proud, smug, calm); `wheel/B` (scared, panic); `wheel/C` (tired, bored, awkward) |
+| `whisper` | `whisper/A` (sneaky, smug, suspicious); `whisper/B` (nervous, sneaky, scared); `whisper/C` (silly, angry, excited) |
+| `window` | `window/A` (strain, determined, silly); `window/B` (sneaky, smug, nervous); `window/C` (panic, scared, awkward) |
+| `write` | `write/A` (smug, proud, happy); `write/B` (angry, impatient, panic); `write/C` (confused, sad, bored) |
+
 | feeling | face |
 |---|---|
 | happy, relieved | `k:happy`, `delight`, `k:laugh` |

@@ -1,0 +1,23 @@
+[
+ {"at": "Năm 938, quân Nam", "idea": "a parchment map: the enemy fleet sails from Guangzhou into the Bach Dang river", "place": "bando", "cast": {},
+  "shots": [{"frame": "A", "of": "map", "move": "crane_down"}]},
+ {"at": "Ngô Quyền cho quân", "idea": "Ngo Quyen points at the river, soldiers hammer stakes", "place": "song", "transition": "dip",
+  "cast": {"ngoquyen": {"spot": "left", "view": "34", "dir": 1, "pose": "point_out", "face": "k:proud"},
+           "linh1": {"spot": "back_right", "pose": "m:hammer", "face": "k:concentrate"}},
+  "acts": [{"on": "đóng cọc", "who": "linh1", "face": "k:strain"}],
+  "sfx": [{"on": "đóng cọc", "name": "hammer"}],
+  "shots": [{"frame": "M", "of": ["ngoquyen", "linh1"], "side": "left"}, {"on": "lòng sông", "frame": "P", "of": "coc", "move": "push_in"}]},
+ {"at": "Thuyền giặc tràn vào,", "idea": "the enemy boats run onto the stakes, a crash", "place": "song", "light": "night", "music": "build",
+  "cast": {}, "kick": "mắc kẹt",
+  "sfx": [{"on": "mắc kẹt", "name": "crack"}],
+  "shots": [{"frame": "P", "of": "thuyen", "move": "track_right"}]},
+ {"at": "Quân ta từ hai", "idea": "the Dai Viet soldiers cheer on the bank", "place": "song", "music": "payoff",
+  "cast": {"linh1": {"spot": "left", "pose": "m:cheer", "face": "k:excited"}, "linh2": {"spot": "right", "pose": "m:cheer", "face": "k:happy"},
+           "ngoquyen": {"spot": "back", "pose": "hands_hips", "face": "k:proud"}},
+  "sfx": [{"on": "đại thắng", "name": "cheer"}],
+  "shots": [{"frame": "W", "of": ["linh1", "linh2"], "move": "pull_out"}]},
+ {"at": "Làng quê bên sông", "idea": "a farmer walks his buffalo past the banyan, peace again", "place": "lang", "transition": "iris",
+  "cast": {"nongdan": {"spot": "left", "view": "34", "dir": 1, "pose": "stand", "face": "k:happy"}, "trau": {"spot": "center", "pose": "eat"}},
+  "acts": [{"on": "bình yên", "who": "nongdan", "to": "center", "walk": "B"}],
+  "shots": [{"frame": "W", "of": ["nongdan", "trau"], "side": "right", "move": "crane_down"}]}
+]

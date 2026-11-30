@@ -9,5 +9,8 @@ The engine is a copy of RicksClips V1.1 (`templates/threejs_film`, `templates/ve
 2. `templates/threejs_film/render_gpu.mjs` - `CHROME_PATH` launches a given Chromium instead of Playwright's channel build
    (both for the GPU path and `--software`).
 
+3. `templates/threejs_film/film.js` - `drawTransition`: four more drawn transitions centred on a cut: `dip` (to black), `flash` (to white),
+   `iris` (a circle closes and opens), `wipe` (a dark band sweeps across). Used by beat cards' `"transition"`.
+
 Everything else is unchanged. Our own code lives outside `engine/`: `kit/story_kit.js` (places), `tools/` (compiler, words,
 mix, make, catalog).

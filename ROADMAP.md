@@ -3,10 +3,11 @@
 ## Known limits (work around them, do not fight them)
 - **Engine plan gates** (`engine_gates` in the compile output) are tuned on Rick's long-flight, few-cut shorts. Our style cuts
   every 3-5 s, so `cuts per 10 s`, `camera speed` and `mood changes per minute` FAIL by design. Use the review sheets.
-- **No animals** in the kit yet (horse, buffalo, dog). Show their effect, or add a maker (`playbook/09-extending.md`).
-- **Cuts only between beats** (no dissolves); inside a beat the camera glides between its shots.
+- **Animals** are 7 (horse, buffalo, elephant, dog, chicken, pigeon, pig), drawn in side view; more = a drawer in `kit/animals.mjs`.
+- **No true cross-dissolve** between beats: drawn transitions (`dip`, `iris`, `wipe`, `flash`, `steam`, `wheel`) cover the cut instead.
 - **People are flat cards** that turn to the camera (by design of the style); `view` picks front / 3/4 / side / back drawings.
 - **Lip-sync** only on `acts[].say` words; otherwise mouths stay still while the narrator talks (as in the reference style).
+- **Maps** are parchment maps (graticule, pins, route), not real coastlines.
 - **Held props** are the 17 drawn objects (`box`, `lantern`, `scroll`, `sword` ...); a held board game is shown as `box`.
 - **Catalog item pictures**: far items in `items_*.jpg` stand past the ground disc (pale floor); cosmetic only.
 

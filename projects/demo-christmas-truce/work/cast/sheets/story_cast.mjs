@@ -2,6 +2,9 @@
 import { wear } from '../head_wear.mjs';
 import { withGear } from '../head_gear.mjs';
 import { withFace } from '../face_gear.mjs';
+import '../outfits_more.mjs';
+import { MORE_HATS, MORE_HELMETS } from '../gear_more.mjs';
+import { animal } from '../animals.mjs';
 const C = [];
 C.push(withGear({"name": "tommy", "label": "lính Anh trẻ", "form": "standard", "size": "standard", "face": "standard", "outfit": "ww1", "outfitPal": {"a": "#8a7a4a", "b": "#6a4a2a", "c": "#5a5a36"}}, "sidePart", {"helmet": "soldier"}));
 C.push(withFace(wear({"name": "sarge", "label": "trung sĩ Anh", "form": "dad", "size": "standard", "face": "standard", "outfit": "ww1", "outfitPal": {"a": "#7a6e46", "b": "#6a4a2a", "c": "#5a5a36"}}, "buzz", {"hat": "flatcap", "hatCol": "#6a6040"}), {"stache": "walrus"}));

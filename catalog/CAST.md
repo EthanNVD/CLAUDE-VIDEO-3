@@ -302,15 +302,27 @@ Pictures: `catalog/pictures/outfits*_N.jpg` (every outfit on a body), `headwear_
 
 `airForce` (Air force officer), `armyOfficer` (Army officer), `bombSquad` (Bomb disposal), `cardiganTote` (Cardigan, tee, denim skirt and a canvas tote (2020s), f), `coastGuard` (Coast guard), `customs` (Border officer), `fighterPilot` (Fighter pilot), `forensic` (Forensic examiner), `hazmat` (Hazmat suit), `leatherTee` (Black leather jacket over a black tee (2020s)), `marine` (Marine dress blues), `mountainRescue` (Mountain rescue), `navyOfficer` (Navy officer), `paramedic` (Paramedic), `prisonGuard` (Prison officer), `prisoner` (Prisoner), `raceMarshal` (Race marshal), `securityGuard` (Security guard), `skiPatrol` (Ski patrol), `soldier` (Modern soldier), `swat` (Tactical officer), `trafficWarden` (Traffic warden)
 
+### Vietnam
+
+`aoBaBa` (Ao ba ba (southern Vietnamese shirt)), `aoDaiNam` (Ao dai khan dong (men, ceremony)), `aoNau` (Ao nau (northern farmer, brown shirt)), `aoThe` (Ao the (Vietnamese gentleman, black gauze robe)), `aoTuThan` (Ao tu than (northern women, four panels), f), `linhTran` (Ly-Tran soldier (tunic, sash)), `quanNguyen` (Nguyen mandarin (court robe, badge)), `thayDo` (Thay do (village scholar, teacher)), `tuongTran` (Ly-Tran general (lamellar armour)), `vuaNguyen` (Nguyen emperor (yellow dragon robe))
+
+### Vietnam war
+
+`boDoi` (Vietnam People Army soldier (bo doi)), `duKich` (Guerrilla (du kich, black clothes)), `linhMyVN` (US soldier (Vietnam war, jungle fatigues)), `vietMinh` (Viet Minh fighter (1945-1954))
+
+### WW2 armies
+
+`linhAnh` (British soldier WW2 (battledress)), `linhDuc` (German soldier WW2 (field grey)), `linhMy` (US soldier WW2 (olive drab)), `linhNhat` (Japanese soldier WW2), `linhPhap` (French colonial soldier (1930s-1950s)), `linhXo` (Soviet soldier WW2 (gymnastyorka)), `siQuanAnh` (British officer WW2), `siQuanDuc` (German officer WW2), `siQuanPhap` (French officer (colonial)), `tuBinh` (Prisoner of war (worn uniform, patches))
+
 ### World
 
 `agbada` (West African agbada), `aoDai` (Ao dai, f), `charro` (Mariachi), `dirndl` (Dirndl, f), `kilt` (Scottish piper), `lederhosen` (Bavarian lederhosen), `maasai` (Maasai shuka), `parka` (Arctic parka), `poncho` (Andean poncho), `thobe` (Arab thobe)
 
 ## Headwear
 
-`hat`: `baseball`, `beanie`, `beret`, `boater`, `bowler`, `bucket`, `capBack`, `chef`, `conical`, `cowboy`, `crown`, `deerstalker`, `farmStraw`, `fedora`, `fez`, `flatcap`, `graduation`, `headscarf`, `helmet`, `hijab`, `hood`, `jester`, `kepi`, `kippah`, `kufi`, `mitre`, `nemes`, `nightcap`, `nurse`, `party`, `pirateBandana`, `pith`, `police`, `propeller`, `sailor`, `santa`, `slouch`, `sombrero`, `stovepipe`, `straw`, `sunHat`, `tophat`, `tricorn`, `turban`, `ushanka`, `witch`, `wizard`
+`hat`: `baseball`, `beanie`, `beret`, `boater`, `bowler`, `bucket`, `capBack`, `chef`, `conical`, `cowboy`, `crown`, `deerstalker`, `farmStraw`, `fedora`, `fez`, `fieldCap`, `flatcap`, `graduation`, `headscarf`, `helmet`, `hijab`, `hood`, `japCap`, `jester`, `kepi`, `khanDong`, `khanRan`, `khanXep`, `kippah`, `kufi`, `mitre`, `muCanhChuon`, `muCoi`, `muTaiBeo`, `nemes`, `nightcap`, `nonQuaiThao`, `nurse`, `officerCap`, `party`, `pirateBandana`, `pith`, `police`, `propeller`, `sailor`, `santa`, `slouch`, `sombrero`, `stovepipe`, `straw`, `sunHat`, `tophat`, `tricorn`, `turban`, `ushanka`, `witch`, `wizard`
 
-`helmet`: `astronaut`, `balaclava`, `bike`, `diver`, `fire`, `football`, `greatHelm`, `hardhat`, `kabuto`, `knight`, `luchador`, `moto`, `ninja`, `pilot`, `roman`, `soldier`, `spartan`, `viking`
+`helmet`: `astronaut`, `balaclava`, `bike`, `diver`, `fire`, `football`, `greatHelm`, `hardhat`, `kabuto`, `knight`, `luchador`, `moto`, `ninja`, `pilot`, `roman`, `soldier`, `spartan`, `viking`, `stahlhelm`, `brodie`, `m1`, `ssh40`, `type90`, `adrian`, `tranHelmet`
 
 ## Hair (`hair`, colour with `hair_color`)
 
@@ -324,13 +336,22 @@ Pictures: `catalog/pictures/outfits*_N.jpg` (every outfit on a body), `headwear_
 
 `acc` (list): `aviators`, `bindi`, `catEye`, `clownNose`, `drops`, `earbuds`, `eyePatchMed`, `eyeScar`, `freckles`, `headset`, `hoop`, `lollipop`, `makeup`, `mole`, `monocle`, `pacifier`, `pipe`, `plaster`, `roundGlasses`, `scar`, `shutter3d`, `squareGlasses`, `studs`, `wheat`, `wheatOther`
 
+## Animals (`"look": {"animal": "<kind>"}`, optional `color`, elephant `"war": true` = with a howdah)
+
+`horse` (1.7 m), `buffalo` (water buffalo, 1.45 m), `elephant` (2.9 m), `dog` (0.6 m), `chicken`, `pigeon` (can `fly`), `pig`.
+Poses: `stand`, `run`, `eat`, `lie`, `sit` (dog), `fly` (pigeon); walking = `"to": <spot>, "walk": true`. Pictures: `catalog/pictures/animals_1.jpg`.
+A RIDER on a horse: the person's pose `m:horse` draws the horse under them.
+
 ## Era and country hints
 
 | story | outfits to start from |
 |---|---|
-| WW2 soldiers / officers / POWs | `ww2Soldier`, `armyOfficer`, `navyOfficer`, `bomberPilot`, `prisoner`; recolour per army |
-| WW1 | `ww1` (recolour: British khaki, German field grey, French horizon blue) |
-| Vietnam, East & Southeast Asia | groups `East and Southeast Asia`, `Asia`, `World`: `aoDai`, farmers with `conical` hat, monks |
+| WW2 armies | `linhDuc` + `stahlhelm`, `siQuanDuc` + `officerCap`; `linhAnh` + `brodie`, `siQuanAnh`; `linhMy` + `m1`; `linhXo` + `ssh40`; `linhNhat` + `type90`/`japCap`; `linhPhap` + `adrian`/`kepi`, `siQuanPhap`; `tuBinh` (POW); also `ww2Soldier`, `armyOfficer`, `navyOfficer`, `bomberPilot`, `prisoner` |
+| WW1 | `ww1` (recolour: British khaki, German field grey, French horizon blue) + `brodie`, `stahlhelm`, `adrian` |
+| Vietnam (everyday, court) | `aoBaBa`, `aoNau`, `aoTuThan` + `nonQuaiThao`, `aoThe` + `khanXep`, `aoDaiNam` + `khanDong`, `aoDai` (women), `thayDo`, `quanNguyen` + `muCanhChuon`, `vuaNguyen`; farmers with `conical`, `khanRan` |
+| Vietnam, Ly-Tran / ancient wars | `tuongTran` + `tranHelmet`, `linhTran` + `khanXep` (red) |
+| Vietnam war 1945-1975 | `vietMinh` + `muCoi`, `boDoi` + `muCoi`/`muTaiBeo`, `duKich` + `khanRan`, `linhMyVN` + `m1`, `linhPhap` (colonial) |
+| East & Southeast Asia | groups `East and Southeast Asia`, `Asia`, `World`: `hanfu`, `qing`, `kimono`, `hanbok`, `samurai`, monks |
 | Imperial China / Japan / Korea | `hanRobe`, `kimono`, hair `queue`/`topknot`/`sangtu`, hats `nemes`... see groups `Asia`, `Ancient` |
 | Medieval Europe | group `Medieval`: `knight`, `king`, `queen`, `peasant`, `monk`, `jester`, `archer` |
 | 1500-1800 | group `1500-1800`: `redcoat`, musketeers, `powderWig`, `tricorn` |

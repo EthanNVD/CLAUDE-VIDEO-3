@@ -556,6 +556,14 @@ POSE_SOUND = {"hold_out": "grab", "hold_up": "grab", "reach_up": "grab", "grip_b
               "bend_down": "rustle", "kneel": "rustle", "kneel_work": "rustle", "crouch": "rustle", "crouch_low": "rustle",
               "sit": "creak", "sit_chair": "creak", "point_out": "swish", "point_up": "swish", "shrug": "swish", "hands_hips": "swish",
               "hand_mouth": "gasp", "lie_flat": "thud", "lie_back": "thud", "lie_front": "thud", "kneel_hammer_hit": "hammer"}
+MOTION_SOUND = {"hammer": "hammer", "ladder": "creak", "push": "thud", "dig": "thud", "sweep": "rustle", "write": "pen", "desk": "pen",
+                "board": "pen", "phone": "bell", "handshake": "grab", "cheer": "cheer", "fall": "oof", "thrown": "whoa", "freefall": "whoa",
+                "dragged": "rustle", "jump": "whoosh_fast", "drive": "engine", "wheel": "creak", "revolver": "gunshot", "sword": "clink",
+                "spear": "swish", "rope": "creak", "jail": "chain", "window": "creak", "pour": "water", "fish": "splash", "lantern": "clink",
+                "smoke": "swish", "eat": "pop", "drink": "drop", "facepalm": "thud", "phew": "gasp", "bike": "bell", "counter": "knock",
+                "button": "clink", "inspect": "rustle", "bin": "clink", "carry": "grab", "crawl": "rustle", "kneel": "rustle", "sit": "creak",
+                "react": "pop", "wave": "swish", "thumbs": "swish", "shrug": "swish", "whisper": "swish", "peek": "swish", "laugh": "pop",
+                "horse": "steps", "run": "run", "sneak": "steps", "walk": "steps", "queue": "steps", "lie": "thud", "lean": "rustle"}
 FX_SOUND = {"glint": "ding", "coin_glint": "ding", "shine": "ding", "glow": "chime", "stamp": "stamp", "knock": "knock", "hit": "impact",
             "kick": "impact", "clank": "clink", "spark": "clink", "smoke": "whoosh_fast", "steam": "whoosh_fast", "dust_puff": "thud",
             "dust_hit": "thud", "paper_flutter": "paper", "letter": "paper", "sweat": "drop", "drop": "drop", "ink": "drop",
@@ -616,7 +624,18 @@ def events_from_film(work, film, beats, places, card_cues):
                 if stt.get("face") != prev.get("face"):
                     ev.append({"t": f / fps, "name": "pop", "src": "face", "f": f})
                 p0 = prev.get("pose") or ""
-                if pose != p0 and not pose.startswith("walk") and not p0.startswith("walk") and pose in POSE_SOUND:
+                act = pose[2:].split("/")[0] if pose.startswith("m:") else None          # an animated motion: its action decides
+                act0 = p0[2:].split("/")[0] if p0.startswith("m:") else None
+                if act and act != act0 and act in MOTION_SOUND:
+                    name = MOTION_SOUND[act]
+                    if name in ("steps", "run"):
+                        pl = places.get(place_of.get(f, ""), {})
+                        name = "run" if name == "run" else ("steps_snow" if pl.get("ground") == "snow" else "steps_wood" if pl.get("type") == "indoor" else "steps")
+                        nxt = next((x["f0"] for x in runs if x["f0"] > f and not (x["state"].get("pose") or "").startswith("m:" + act)), f + 45)
+                        ev.append({"t": f / fps, "name": name, "dur": max(0.4, (nxt - f) / fps), "src": "walk", "f": f})
+                    else:
+                        ev.append({"t": f / fps, "name": name, "src": "pose", "f": f})
+                elif pose != p0 and not pose.startswith("walk") and not p0.startswith("walk") and pose in POSE_SOUND:
                     ev.append({"t": f / fps, "name": POSE_SOUND[pose], "src": "pose", "f": f})
             if pose.startswith("walk") and walk_on is None:
                 walk_on = f

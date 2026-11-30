@@ -1,0 +1,149 @@
+[
+ {
+  "n": 1,
+  "where": "cards/01.json beat 1",
+  "t0": 0.0,
+  "t1": 4.1,
+  "place": "bando",
+  "light": "bando__golden__b1",
+  "text": "Năm 938, quân Nam Hán kéo thuyền chiến từ Quảng Châu vào sông Bạch Đằng.",
+  "idea": "a parchment map: the enemy fleet sails from Guangzhou into the Bach Dang river",
+  "says": "",
+  "music": null,
+  "cast": [],
+  "shots": [
+   {
+    "frame": "A",
+    "of": "map",
+    "move": "crane_down"
+   }
+  ],
+  "stations": [
+   0.0,
+   2.255
+  ]
+ },
+ {
+  "n": 2,
+  "where": "cards/01.json beat 2",
+  "t0": 4.1,
+  "t1": 8.1,
+  "place": "song",
+  "light": "song__dusk",
+  "text": "Ngô Quyền cho quân đóng cọc gỗ đầu bịt sắt xuống lòng sông.",
+  "idea": "Ngo Quyen points at the river, soldiers hammer stakes",
+  "says": "",
+  "music": null,
+  "cast": [
+   "ngoquyen",
+   "linh1"
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": [
+     "ngoquyen",
+     "linh1"
+    ],
+    "side": "left"
+   },
+   {
+    "on": "lòng sông",
+    "frame": "P",
+    "of": "coc",
+    "move": "push_in"
+   }
+  ],
+  "stations": [
+   4.1,
+   5.745,
+   7.345
+  ]
+ },
+ {
+  "n": 3,
+  "where": "cards/01.json beat 3",
+  "t0": 8.1,
+  "t1": 12.1,
+  "place": "song",
+  "light": "song__night",
+  "text": "Thuyền giặc tràn vào, rồi mắc kẹt khi nước rút.",
+  "idea": "the enemy boats run onto the stakes, a crash",
+  "says": "",
+  "music": "build",
+  "cast": [],
+  "shots": [
+   {
+    "frame": "P",
+    "of": "thuyen",
+    "move": "track_right"
+   }
+  ],
+  "stations": [
+   8.1,
+   10.3
+  ]
+ },
+ {
+  "n": 4,
+  "where": "cards/01.json beat 4",
+  "t0": 12.1,
+  "t1": 15.9,
+  "place": "song",
+  "light": "song__dusk",
+  "text": "Quân ta từ hai bờ đổ ra, đại thắng.",
+  "idea": "the Dai Viet soldiers cheer on the bank",
+  "says": "",
+  "music": "payoff",
+  "cast": [
+   "linh1",
+   "linh2",
+   "ngoquyen"
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "linh1",
+     "linh2"
+    ],
+    "move": "pull_out"
+   }
+  ],
+  "stations": [
+   12.1,
+   14.19
+  ]
+ },
+ {
+  "n": 5,
+  "where": "cards/01.json beat 5",
+  "t0": 15.9,
+  "t1": 20.3,
+  "place": "lang",
+  "light": "lang__morning",
+  "text": "Làng quê bên sông lại bình yên.",
+  "idea": "a farmer walks his buffalo past the banyan, peace again",
+  "says": "",
+  "music": null,
+  "cast": [
+   "nongdan",
+   "trau"
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "nongdan",
+     "trau"
+    ],
+    "side": "right",
+    "move": "crane_down"
+   }
+  ],
+  "stations": [
+   15.9,
+   18.32
+  ]
+ }
+]

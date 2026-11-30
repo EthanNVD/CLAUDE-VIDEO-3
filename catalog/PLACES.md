@@ -128,3 +128,40 @@ Missing a thing? `playbook/09-extending.md`.
 **Battlefield** - ground `mud`, light `battle`, backdrop `hills`: `crater` x3, `tank`, `cannon`, `sandbags`, `barbed_fence`, `stump`, `truck`.
 **Forest at night** - ground `grass`/`snow`, backdrop `forest`/`snow_forest`, light `moonlight`: `pine` x6-10 around the acting area (not in front), `rock`, `bush`, `campfire`.
 **Printing workshop / factory** - indoor `brick`, light `interior_day`: `printing_press` x2, `table` with `papers`, `crate`s, `shelf`, `hanging_lamp`s.
+
+## More items (2026-12)
+### Vehicles by country and era (plain markings)
+`tank_tiger` (German, anchor `<id>_gun`), `tank_t34` (Soviet), `tank_sherman` (US), `plane_biplane` (WW1), `plane_fighter` (WW2),
+`plane_bomber` (four engines), `helicopter` (Vietnam war, turning rotor), `warship` (`len`), `submarine`, `cyclo` (xích lô; anchor
+`<id>_seat`), `cargo_bike` (xe đạp thồ, `load` colour). `color` recolours any of them.
+
+### Vietnam and Asia
+| kind | what | options |
+|---|---|---|
+| `dinh_lang` | village communal house: stone platform, many columns, sweeping tiled roof | `w`, `d`, `roof_color` (anchor `<id>_porch`) |
+| `cong_lang` | village gate with a small tiled roof | `text` (the village name), `color`, `roof_color` |
+| `cau_tre` | bamboo bridge with a hand rail | `len` |
+| `thuyen_thung` | round basket boat | `r` |
+| `ngo_mon` | imperial gate (Hue citadel style): three arches + two-tier yellow-roofed pavilion | `w`, `color`, `roof_color` |
+| `nha_san` | stilt house with a ladder | `w`, `d` |
+| `dia_dao` | tunnel entrance with a lifted, leaf-covered trapdoor | |
+| `coc_bach_dang` | sharp wooden stakes in a river | `n`, `w` |
+| `pho_hanoi` | a row of 1940s shophouses: yellow walls, green shutters, balconies, shop signs | `n`, `signs` (list of texts) |
+| `banyan` | cây đa: massive trunk, hanging roots, wide canopy | `h` |
+| `cho_que` | country market corner: mats, baskets of produce, stools, a parasol | `n` |
+
+Existing items that fit Vietnam: `house_vn`, `pagoda`, `temple_gate`, `bamboo`, `banana`, `palm`, `rice_field`, `well`, `haystack`,
+`bamboo_fence`, `altar`, `paper_lantern`, `boat` (`roof` = sampan).
+
+### Maps
+`journey_map` - `playbook/03-preproduction.md` §4 (route, points, marker, title, `wall`).
+
+### More recipes
+**Bạch Đằng river (938)** - ground `mud`, backdrop `hills`, light `dusk`: `river` (`len` 40, `w` 7) at Y 7, `coc_bach_dang` at Y 6.5,
+`boat` (`roof`) x2 on the water, `flagpole` (plain colours), `bamboo`, `rock`. Cast: `tuongTran` + `tranHelmet`, `linhTran` + `khanXep`.
+**Vietnamese village with a buffalo** - ground `dirt`, light `morning`: `house_vn`, `banyan`, `rice_field` (Y 12+), `haystack`,
+`bamboo_fence`, `well`; cast: a farmer (`aoNau` + `conical`) and `{"animal": "buffalo"}`.
+**Hue imperial city** - ground `stone`, backdrop `old_city`: `ngo_mon` at Y 14, `paper_lantern`s, `flagpole`; mandarins `quanNguyen` + `muCanhChuon`.
+**Hanoi street 1940s** - ground `stone`: `pho_hanoi` (`signs`), `cyclo`, `cargo_bike`, `lamp_post`, `market_stall`, `bicycle`.
+**Cu Chi tunnels** - ground `dirt`, backdrop `jungle`, light `jungle`: `dia_dao`, `bamboo`, `banana`, `bush`, `sandbags`; cast `duKich` + `khanRan`.
+**Airfield / naval war** - `plane_fighter` x2, `plane_bomber`, `jeep`, `tent`; or `warship` + `submarine` with backdrop `sea`.

@@ -626,6 +626,10 @@ function drawTransition(g, e, k, f, W, H) {
   const u = W / 540, INK = '#231218', a = k < .5 ? k * 2 : (1 - k) * 2, ez = a * a * (3 - 2 * a), diag = Math.hypot(W, H);
   const at = name => { const p3 = name && propPos(name, f), p = p3 && project(p3); return p && p[0] > -.2 && p[0] < 1.2 && p[1] > -.2 && p[1] < 1.2 ? [p[0] * W, p[1] * H] : [W / 2, H * .55]; };
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  // STORY3D PATCH (engine/PATCHES.md #3): soft transitions centred on the cut - dip (to black), flash (to white), iris, wipe.
+  if (/^(dip|flash)$/.test(e.kind)) { g.globalAlpha = Math.min(1, ez * 1.2); g.fillStyle = e.kind === 'flash' ? '#ffffff' : '#05040a'; g.fillRect(0, 0, W, H); g.restore(); return; }
+  if (e.kind === 'iris') { const r = Math.max(0, (1 - ez) * diag * .62); g.beginPath(); g.rect(0, 0, W, H); g.arc(W / 2, H * .45, r, 0, Math.PI * 2, true); g.fillStyle = '#05040a'; g.fill('evenodd'); g.restore(); return; }
+  if (e.kind === 'wipe') { const bw = W * 1.4 + H * .6, x0 = (k * 2 - 1) * bw - W * .2; g.fillStyle = '#05040a'; g.beginPath(); g.moveTo(x0 + H * .6, 0); g.lineTo(x0 + bw, 0); g.lineTo(x0 + bw - H * .6, H); g.lineTo(x0, H); g.closePath(); g.fill(); g.restore(); return; }
   if (/match/.test(e.kind)) {                                             // OBJECT MATCH (CB 2026-11-10: push in to the contract, then it becomes the one in his hand): the story object itself
     // lifts off where it lies (from), grows until it covers the frame (the cut or the hidden jump sits there), and shrinks onto the same object in the next picture (to).
     const closing = k < .5, P = closing ? e.from : e.to, sz = (closing ? e.from_size : e.to_size) || [.3, .21], rot = ((closing ? e.from_rot : e.to_rot) || 0) * Math.PI / 180;

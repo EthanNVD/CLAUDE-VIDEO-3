@@ -166,7 +166,7 @@ STUDIO = {"type": "outdoor", "ground": "concrete", "backdrop": "none", "items": 
 def gallery_film(work_dir, places, cast_specs, shots, fmt="vertical", light_of=None):
     """a throwaway film: shots = [{"place", "cast": {id: {pos, view, dir, pose, face}}, "cam": (pos, aim, lens)}], 10 frames each.
     Returns (film.json path, [frame to render per shot])."""
-    from compile import SET_TEMPLATE, cast_js, Problems
+    from compile import SET_TEMPLATE, cast_js, Problems, install_cast_kit
     from vocab import LIGHTS
     work_dir = Path(work_dir)
     if work_dir.exists():
@@ -181,6 +181,7 @@ def gallery_film(work_dir, places, cast_specs, shots, fmt="vertical", light_of=N
         film_places[pid] = {"set": pid, "light": base, "backdrop": 40.0 if lay.get("type", "outdoor") == "outdoor" else 9.0, **({"light_over": over} if over else {})}
     probs = Problems()
     (work_dir / "cast" / "sheets").mkdir(parents=True)
+    install_cast_kit(work_dir / "cast")
     (work_dir / "cast" / "sheets" / "story_cast.mjs").write_text(cast_js(cast_specs, probs), encoding="utf-8")
     film_cast = {}
     for cid, c in cast_specs.items():

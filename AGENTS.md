@@ -6,7 +6,9 @@ The look and the storytelling are the "Nguyễn Văn Kê / Ricks Clips" style: *
 picture** - who does what, where, with which thing - and the camera picks the best angle for it.
 
 It works for any story and any language (Vietnam, Europe, ancient, WW2 ...): the language is read from the voice/SRT,
-people are dressed from a 509-outfit library, places are built from an 80-item 3D kit.
+people are dressed from a 533-outfit library (Vietnam, the world wars, every era) and act with 195 animated motions,
+animals (buffalo, horse, war elephant ...) share the stage, places are built from a 120-item 3D kit (Vietnamese villages,
+Hue, Hanoi streets, tanks, planes, ships ...), journeys are drawn on parchment maps, and the sound is made the RicksClips way.
 
 **You are the director. You write small JSON cards; the tools do all the 3D maths, timing, rendering and sound.**
 You never write JavaScript, coordinates of cameras, or frame numbers.

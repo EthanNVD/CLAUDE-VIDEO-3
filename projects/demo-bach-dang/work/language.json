@@ -1,0 +1,14 @@
+{
+ "lang": "vi",
+ "script": "latin",
+ "source": "narration.srt",
+ "voice": false,
+ "srt": true,
+ "whisper_probability": null,
+ "caption": {
+  "max_words": 3,
+  "max_chars": 15
+ },
+ "words": 54,
+ "seconds": 19.5
+}

@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-01 - characters, places and story tools (proposals 1-7)
+- Animated motions: 195 RicksClips motion moves usable as `"pose": "m:<action>"` (style picked from the face, view switched, own props),
+  animated walks (`"walk": "A"`), catalog sheets `motions_*.jpg`, sounds per motion.
+- Costumes: `kit/outfits_more.mjs` (24 outfits: Vietnam everyday/court/Ly-Tran, Vietnam war, WW2 armies and officers, POW);
+  `kit/gear_more.mjs` (7 army helmets incl. Ly-Tran, 10 Vietnamese/military hats).
+- Animals: `kit/animals.mjs` (horse, buffalo, elephant + howdah, dog, chicken, pigeon, pig) with stand/walk/run/eat/lie/sit/fly.
+- Kit: tanks (Tiger, T-34, Sherman), biplane, fighter, bomber, helicopter, warship, submarine, cyclo, cargo bike; Vietnamese
+  places (dinh lang, cong lang, cau tre, thuyen thung, Ngo Mon, nha san, dia dao, coc Bach Dang, pho Hanoi, banyan, cho que).
+- Maps: `journey_map` item (parchment, pins from `kit/gazetteer.json`, a route drawn during its beat, a moving marker, top-down framing).
+- Transitions: `dip`, `flash`, `iris`, `wipe` (engine patch #3) via the beat field `"transition"`.
+- Second example: `projects/demo-bach-dang` (map, Ly-Tran costumes, stakes, motions, buffalo, transitions).
+
 ## 2026-12-01 - sound the RicksClips way
 - `tools/sound.py` replaces the old synth/mixer: RicksClips sound kit (engine/templates/audio) for every sound; automatic SFX from the
   baked film (camera flights, inserts, face and pose changes, walks, fx, kicks) + card sfx; ambience beds per place; one original

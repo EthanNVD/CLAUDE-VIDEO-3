@@ -1,0 +1,579 @@
+{
+ "title": "Bạch Đằng 938",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "words": "words.json",
+ "end": 609,
+ "puppet_pkg": [
+  "../../../engine/templates/vector2d_characters/code",
+  "cast"
+ ],
+ "caption": {
+  "y": 0.715,
+  "size": 0.039,
+  "max_words": 3,
+  "max_chars": 15
+ },
+ "cast": {
+  "ngoquyen": {
+   "puppet": "cast:story_cast/ngoquyen",
+   "height": 1.78,
+   "heads_tall": 2.8
+  },
+  "linh1": {
+   "puppet": "cast:story_cast/linh1",
+   "height": 1.68,
+   "heads_tall": 2.8
+  },
+  "linh2": {
+   "puppet": "cast:story_cast/linh2",
+   "height": 1.66,
+   "heads_tall": 2.8
+  },
+  "nongdan": {
+   "puppet": "cast:story_cast/nongdan",
+   "height": 1.62,
+   "heads_tall": 2.8
+  },
+  "trau": {
+   "puppet": "cast:story_cast/trau",
+   "height": 1.45,
+   "heads_tall": 2.8
+  }
+ },
+ "places": {
+  "bando__golden__b1": {
+   "set": "bando__golden__b1",
+   "light": "golden",
+   "backdrop": 40.0
+  },
+  "song__dusk": {
+   "set": "song__dusk",
+   "light": "golden",
+   "backdrop": 40.0,
+   "light_over": {
+    "top": "#3a3a6a",
+    "hor": "#f0a070",
+    "sun": "#ff9a5a",
+    "si": 1.9,
+    "amb": "#7a6a9a",
+    "ai": 1.1,
+    "tint": "#ffd8c0"
+   }
+  },
+  "song__night": {
+   "set": "song__night",
+   "light": "night",
+   "backdrop": 40.0,
+   "light_over": {
+    "top": "#0d1538",
+    "hor": "#33487e",
+    "sun": "#b4c6ff",
+    "si": 1.5,
+    "amb": "#5a6aa8",
+    "ai": 1.6,
+    "tint": "#d4dcff"
+   }
+  },
+  "lang__morning": {
+   "set": "lang__morning",
+   "light": "morning",
+   "backdrop": 40.0
+  }
+ },
+ "props": {},
+ "takes": [
+  {
+   "id": "b001",
+   "place": "bando__golden__b1",
+   "stations": [
+    {
+     "at": {
+      "s": 0.0
+     },
+     "pos": [
+      0.0,
+      1.472,
+      7.231
+     ],
+     "aim": [
+      0.0,
+      1.5,
+      -0.13
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "hold": 0.05,
+     "lead": 5
+    },
+    {
+     "at": {
+      "s": 2.255
+     },
+     "pos": [
+      0.0,
+      1.48,
+      3.839
+     ],
+     "aim": [
+      0.0,
+      1.5,
+      0.07
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "shows": [
+      "map"
+     ],
+     "hold": 0.6,
+     "travel": 2.205
+    }
+   ]
+  },
+  {
+   "id": "b002",
+   "place": "song__dusk",
+   "stations": [
+    {
+     "at": {
+      "s": 4.1
+     },
+     "pos": [
+      -1.812,
+      -2.074,
+      0.979
+     ],
+     "aim": [
+      0.275,
+      1.85,
+      1.282
+     ],
+     "lens": 24.0,
+     "framing": "M",
+     "subject": "ngoquyen",
+     "shows": [
+      "ngoquyen",
+      "linh1"
+     ],
+     "hold": 0.6
+    },
+    {
+     "at": {
+      "s": 5.745
+     },
+     "pos": [
+      -8.28,
+      -26.436,
+      2.5
+     ],
+     "aim": [
+      -0.061,
+      6.527,
+      1.1
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "hold": 0.05,
+     "lead": 2
+    },
+    {
+     "at": {
+      "s": 7.345
+     },
+     "pos": [
+      -4.757,
+      -12.309,
+      1.9
+     ],
+     "aim": [
+      -0.061,
+      6.527,
+      1.1
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "shows": [
+      "coc"
+     ],
+     "hold": 0.6,
+     "travel": 1.45
+    }
+   ]
+  },
+  {
+   "id": "b003",
+   "place": "song__night",
+   "stations": [
+    {
+     "at": {
+      "s": 8.1
+     },
+     "pos": [
+      -0.668,
+      0.321,
+      1.9
+     ],
+     "aim": [
+      -2.458,
+      7.5,
+      1.1
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "hold": 0.05,
+     "lead": 5
+    },
+    {
+     "at": {
+      "s": 10.3
+     },
+     "pos": [
+      -0.668,
+      0.321,
+      1.9
+     ],
+     "aim": [
+      -2.458,
+      7.5,
+      1.1
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "shows": [
+      "thuyen"
+     ],
+     "hold": 0.6,
+     "travel": 2.15
+    }
+   ]
+  },
+  {
+   "id": "b004",
+   "place": "song__dusk",
+   "stations": [
+    {
+     "at": {
+      "s": 12.1
+     },
+     "pos": [
+      -0.505,
+      -1.024,
+      0.814
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.193
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "linh1"
+    },
+    {
+     "at": {
+      "s": 14.19
+     },
+     "pos": [
+      -0.918,
+      -2.68,
+      0.504
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.193
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "subject": "linh1",
+     "shows": [
+      "linh1",
+      "linh2"
+     ],
+     "hold": 0.6,
+     "travel": 2.04
+    }
+   ]
+  },
+  {
+   "id": "b005",
+   "place": "lang__morning",
+   "stations": [
+    {
+     "at": {
+      "s": 15.9
+     },
+     "pos": [
+      0.776,
+      -2.804,
+      3.036
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      0.95
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "nongdan"
+    },
+    {
+     "at": {
+      "s": 18.32
+     },
+     "pos": [
+      1.293,
+      -1.832,
+      0.486
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.15
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "subject": "nongdan",
+     "shows": [
+      "nongdan",
+      "trau"
+     ],
+     "hold": 0.6,
+     "travel": 2.37
+    }
+   ]
+  }
+ ],
+ "acts": [
+  {
+   "who": "ngoquyen",
+   "at": 0,
+   "pos": [
+    -0.95,
+    1.0,
+    0.0
+   ],
+   "visible": false,
+   "view": "34",
+   "pose": "point_out",
+   "face": "k:proud",
+   "dir": 1
+  },
+  {
+   "who": "ngoquyen",
+   "visible": true,
+   "view": "34",
+   "pose": "point_out",
+   "face": "k:proud",
+   "dir": 1,
+   "at": 118
+  },
+  {
+   "who": "linh1",
+   "at": 0,
+   "pos": [
+    1.5,
+    2.7,
+    0.0
+   ],
+   "visible": false,
+   "view": "front",
+   "pose": "m:hammer/A+props",
+   "face": "k:concentrate"
+  },
+  {
+   "who": "linh1",
+   "visible": true,
+   "view": "front",
+   "pose": "m:hammer/A+props",
+   "face": "k:concentrate",
+   "at": 118
+  },
+  {
+   "who": "linh1",
+   "at": 158,
+   "face": "k:strain"
+  },
+  {
+   "who": "ngoquyen",
+   "at": 238,
+   "visible": false
+  },
+  {
+   "who": "linh1",
+   "at": 238,
+   "visible": false
+  },
+  {
+   "who": "linh1",
+   "at": 356,
+   "pos": [
+    -0.95,
+    1.0,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "linh1",
+   "visible": true,
+   "view": "front",
+   "pose": "m:cheer/A+props",
+   "face": "k:excited",
+   "at": 358
+  },
+  {
+   "who": "linh2",
+   "at": 0,
+   "pos": [
+    0.95,
+    1.0,
+    0.0
+   ],
+   "visible": false,
+   "view": "front",
+   "pose": "m:cheer/A+props",
+   "face": "k:happy"
+  },
+  {
+   "who": "linh2",
+   "visible": true,
+   "view": "front",
+   "pose": "m:cheer/A+props",
+   "face": "k:happy",
+   "at": 358
+  },
+  {
+   "who": "ngoquyen",
+   "at": 356,
+   "pos": [
+    0.0,
+    2.6,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "ngoquyen",
+   "visible": true,
+   "view": "front",
+   "pose": "hands_hips",
+   "face": "k:proud",
+   "at": 358
+  },
+  {
+   "who": "nongdan",
+   "at": 0,
+   "pos": [
+    -0.95,
+    1.0,
+    0.0
+   ],
+   "visible": false,
+   "view": "34",
+   "pose": "stand",
+   "face": "k:happy",
+   "dir": 1
+  },
+  {
+   "who": "nongdan",
+   "visible": true,
+   "view": "34",
+   "pose": "stand",
+   "face": "k:happy",
+   "dir": 1,
+   "at": 472
+  },
+  {
+   "who": "trau",
+   "at": 0,
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "visible": false,
+   "view": "side",
+   "pose": "eat",
+   "face": "standard"
+  },
+  {
+   "who": "trau",
+   "visible": true,
+   "view": "side",
+   "pose": "eat",
+   "face": "standard",
+   "at": 472
+  },
+  {
+   "who": "ngoquyen",
+   "at": 472,
+   "visible": false
+  },
+  {
+   "who": "linh1",
+   "at": 472,
+   "visible": false
+  },
+  {
+   "who": "linh2",
+   "at": 472,
+   "visible": false
+  },
+  {
+   "who": "nongdan",
+   "at": 552,
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "move_s": 0.93706946036765,
+   "pose": "m:walk/B+props",
+   "view": "side",
+   "dir": 1,
+   "linear": true
+  },
+  {
+   "who": "nongdan",
+   "at": 581,
+   "pose": "stand",
+   "view": "34"
+  }
+ ],
+ "fx": [],
+ "moods": [],
+ "kicks": [
+  {
+   "at": {
+    "s": 10.203
+   },
+   "amp": 1.6
+  }
+ ],
+ "transitions": [
+  {
+   "at": 118,
+   "kind": "dip",
+   "frames": 14
+  },
+  {
+   "at": 472,
+   "kind": "iris",
+   "frames": 18
+  }
+ ],
+ "tween": {
+  "frames": 4,
+  "ease": "out"
+ }
+}

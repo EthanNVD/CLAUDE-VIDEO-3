@@ -37,3 +37,9 @@ About half of the beats should have a move; the others rely on the cut and the g
 ## Sides
 `auto` (alternates a little left/right), `front`, `left`, `right` (about 28 degrees), `far_left`, `far_right` (about 55).
 `height`: metres up (+) or down (-) for the camera. `lens`: force a lens (24 wide - 50 long).
+
+## Special cases
+- **A map** (`of` = a `journey_map` item, frame `A`, `O` or `P`): the camera looks straight down (north up) or straight at a wall map,
+  sized so the map fills the frame. Add `"move": "crane_down"` to come down onto it.
+- **Transitions** are beat fields, not shots: `"transition": "dip" | "iris" | "wipe" | "flash" | "steam" | "wheel"` draws over the
+  cut into that beat (`playbook/04-beats.md`).

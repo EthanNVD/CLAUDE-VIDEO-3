@@ -34,14 +34,15 @@ cowboy hat is not.
 | `look` | either a ready character `"cast:<name>"` (150 on `catalog/cast_sheets/`) or a description object: | |
 | `look.form` | body | `standard` (adult man), `lady`, `dad` (older/heavy man), `elder`, `kid`, `teen`, `teengirl`, `chad` (strong), `bigboi`, `noodle` (thin), `brute`, `baby`, `toddler`, `ghost` |
 | `look.size` | build | `thin`, `standard`, `fat` |
-| `look.outfit` | costume from the 509-outfit library | e.g. `ww2Soldier`, `armyOfficer`, `ww1`, `prisoner`, `peasant`, `aoDai`, `kimono`, `monk`, `knight`, `redcoat`, `navyOfficer`, `factory`, `detective`, `nurse40s` |
+| `look.outfit` | costume from the 533-outfit library (Vietnam: `aoBaBa`, `aoNau`, `aoTuThan`, `aoThe`, `aoDaiNam`, `thayDo`, `quanNguyen`, `vuaNguyen`, `tuongTran`, `linhTran`; wars: `vietMinh`, `boDoi`, `duKich`, `linhMyVN`, `linhDuc`, `siQuanDuc`, `linhAnh`, `siQuanAnh`, `linhMy`, `linhXo`, `linhNhat`, `linhPhap`, `siQuanPhap`, `tuBinh`) | e.g. `ww2Soldier`, `armyOfficer`, `ww1`, `prisoner`, `peasant`, `aoDai`, `kimono`, `monk`, `knight`, `redcoat`, `navyOfficer`, `factory`, `detective`, `nurse40s` |
 | `look.colors` | recolour the outfit: `a` main, `b` second, `c` accent | hex colours. Uniform of an army = its real colour (field grey, khaki, olive, navy) |
-| `look.hat` / `look.hat_color` | headwear | `kepi`, `conical` (nón lá), `pith` (mũ cối), `flatcap`, `fedora`, `beret`, `ushanka`, `crown`, `turban`, `headscarf`, `police`, `sailor`, `tophat`, `tricorn` ... |
-| `look.helmet` | a helmet instead of a hat | `soldier`, `pilot`, `knight`, `roman`, `viking`, `kabuto`, `spartan`, `hardhat`, `fire` ... |
+| `look.hat` / `look.hat_color` | headwear | Vietnam: `nonQuaiThao`, `khanXep`, `khanDong`, `muCanhChuon`, `muCoi`, `muTaiBeo`, `khanRan`; soldiers: `fieldCap`, `officerCap`, `japCap`; `kepi`, `conical` (nón lá), `pith` (mũ cối), `flatcap`, `fedora`, `beret`, `ushanka`, `crown`, `turban`, `headscarf`, `police`, `sailor`, `tophat`, `tricorn` ... |
+| `look.helmet` | a helmet instead of a hat | armies: `stahlhelm` (German), `brodie` (British), `m1` (US), `ssh40` (Soviet), `type90` (Japanese), `adrian` (French), `tranHelmet` (Ly-Tran general; `hat_color` recolours these); `soldier`, `pilot`, `knight`, `roman`, `viking`, `kabuto`, `spartan`, `hardhat`, `fire` ... |
 | `look.hair` / `look.hair_color` | hair (era styles) | `sidePart`, `slickBack`, `buzz`, `queue` (Qing), `topknot`, `lowBun`, `victoryRolls` (1940s women), `powderWig` (1700s) ... |
 | `look.beard` / `look.stache` | facial hair | beards: `full`, `short`, `goatee` ...; staches: `walrus`, `handlebar`, `pencil`, `chevron`, `imperial` ... |
 | `look.acc` | accessories list | `monocle`, `roundGlasses`, `pipe`, `eyePatchMed`, `scar` ... |
 | `look.face` | resting face | `standard` (default) or any face in `catalog/ACTING.md` |
+| `look.animal` | an ANIMAL instead of a person | `horse`, `buffalo`, `elephant` (+ `"war": true`), `dog`, `chicken`, `pigeon`, `pig`; optional `color`; `height` defaults per animal |
 
 How to dress a person (do it in this order):
 1. **Era and country** from the story (`understanding.md` §3). Search `catalog/CAST.md` by group: `History`, `1900-1960`,
@@ -112,3 +113,18 @@ It compiles the cast and places (errors are listed with the closest valid names)
 - `review/preview_places.jpg` - every place wide, aerial, and with an actor at `center` for scale. Check: you can say
   where and when it is in one glance; 6+ telling things; nothing tall right in front of the actors; the light matches.
 Fix `_film.json`, run preview again, until both sheets are right. Then write the beats (`04-beats.md`).
+
+## 4. Maps (a journey, a front line, where it happened)
+A map is a place with one `journey_map` item: a parchment map, pins at the real relative positions, a red route that draws on
+during the beat that shows it, a marker riding the route.
+```json
+"bando": {"type": "outdoor", "ground": "dirt", "backdrop": "none", "light": "golden",
+  "items": [{"kind": "journey_map", "id": "map", "at": [0, 1.5], "title": "SÔNG BẠCH ĐẰNG 938",
+             "route": ["Guangzhou", "Hong Kong", "Bạch Đằng"], "points": ["Thăng Long"], "marker": "ship"}]}
+```
+- `route`: place names in travel order; `points`: extra pins; `marker`: `ship`, `plane`, `truck`, `train`, `walk`, `army`, `none`.
+- Names come from `kit/gazetteer.json` (340+ places: Europe, Vietnam, Asia; marks and case do not matter). A missing name goes in
+  `_film.json` as `"gazetteer": {"Làng Đông Ngạc": [105.78, 21.09]}` (longitude, latitude).
+- Frame it with `{"frame": "A", "of": "map", "move": "crane_down"}`: the camera looks straight down, north up, the map fills the frame.
+- A wall map in an office: the same item with `"wall": true, "zz": 1.0` against the back wall, framed with `"O"`.
+- Example: `catalog/examples/bach-dang/` (cards + review sheets).

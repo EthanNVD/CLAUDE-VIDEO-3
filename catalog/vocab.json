@@ -446,20 +446,30 @@
   "farmStraw",
   "fedora",
   "fez",
+  "fieldCap",
   "flatcap",
   "graduation",
   "headscarf",
   "helmet",
   "hijab",
   "hood",
+  "japCap",
   "jester",
   "kepi",
+  "khanDong",
+  "khanRan",
+  "khanXep",
   "kippah",
   "kufi",
   "mitre",
+  "muCanhChuon",
+  "muCoi",
+  "muTaiBeo",
   "nemes",
   "nightcap",
+  "nonQuaiThao",
   "nurse",
+  "officerCap",
   "party",
   "pirateBandana",
   "pith",
@@ -478,6 +488,27 @@
   "ushanka",
   "witch",
   "wizard"
+ ],
+ "more_hats": [
+  "nonQuaiThao",
+  "khanXep",
+  "khanDong",
+  "muCanhChuon",
+  "muTaiBeo",
+  "muCoi",
+  "khanRan",
+  "fieldCap",
+  "japCap",
+  "officerCap"
+ ],
+ "more_helmets": [
+  "stahlhelm",
+  "brodie",
+  "m1",
+  "ssh40",
+  "type90",
+  "adrian",
+  "tranHelmet"
  ],
  "head_pieces": [
   "antenna",
@@ -527,7 +558,14 @@
   "roman",
   "soldier",
   "spartan",
-  "viking"
+  "viking",
+  "stahlhelm",
+  "brodie",
+  "m1",
+  "ssh40",
+  "type90",
+  "adrian",
+  "tranHelmet"
  ],
  "masks": [
   "bandana",
@@ -5718,6 +5756,266 @@
     "#3fc8d8",
     "#e83a8a"
    ]
+  },
+  "aoBaBa": {
+   "label": "Ao ba ba (southern Vietnamese shirt)",
+   "group": "Vietnam",
+   "g": "u",
+   "pal": [
+    "#2b2724",
+    "#4a4440",
+    "#8a6a3a"
+   ],
+   "more": true
+  },
+  "aoNau": {
+   "label": "Ao nau (northern farmer, brown shirt)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#6e4a2f",
+    "#8a6a3a",
+    "#3a2a1a"
+   ],
+   "more": true
+  },
+  "aoTuThan": {
+   "label": "Ao tu than (northern women, four panels)",
+   "group": "Vietnam",
+   "g": "f",
+   "pal": [
+    "#8a5a3a",
+    "#e8b830",
+    "#2a2630"
+   ],
+   "more": true
+  },
+  "aoThe": {
+   "label": "Ao the (Vietnamese gentleman, black gauze robe)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#2a2630",
+    "#f4f2ec"
+   ],
+   "more": true
+  },
+  "aoDaiNam": {
+   "label": "Ao dai khan dong (men, ceremony)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#27365e",
+    "#f4f2ec",
+    "#e8b830"
+   ],
+   "more": true
+  },
+  "thayDo": {
+   "label": "Thay do (village scholar, teacher)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#2a2630",
+    "#f4f2ec",
+    "#8a6a3a"
+   ],
+   "more": true
+  },
+  "quanNguyen": {
+   "label": "Nguyen mandarin (court robe, badge)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#8a1f24",
+    "#e8b830",
+    "#27365e"
+   ],
+   "more": true
+  },
+  "vuaNguyen": {
+   "label": "Nguyen emperor (yellow dragon robe)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#e8b830",
+    "#b8262e",
+    "#27365e"
+   ],
+   "more": true
+  },
+  "tuongTran": {
+   "label": "Ly-Tran general (lamellar armour)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#8a1f24",
+    "#b8862a",
+    "#2a2630"
+   ],
+   "more": true
+  },
+  "linhTran": {
+   "label": "Ly-Tran soldier (tunic, sash)",
+   "group": "Vietnam",
+   "g": "m",
+   "pal": [
+    "#7a5a3a",
+    "#c23d33",
+    "#2a2630"
+   ],
+   "more": true
+  },
+  "vietMinh": {
+   "label": "Viet Minh fighter (1945-1954)",
+   "group": "Vietnam war",
+   "g": "m",
+   "pal": [
+    "#8a7a4a",
+    "#6a5a36",
+    "#4a3a2a"
+   ],
+   "more": true
+  },
+  "boDoi": {
+   "label": "Vietnam People Army soldier (bo doi)",
+   "group": "Vietnam war",
+   "g": "m",
+   "pal": [
+    "#5f6b3a",
+    "#4a5530",
+    "#7a5a3a"
+   ],
+   "more": true
+  },
+  "duKich": {
+   "label": "Guerrilla (du kich, black clothes)",
+   "group": "Vietnam war",
+   "g": "u",
+   "pal": [
+    "#2b2724",
+    "#4a4440",
+    "#6a5a3a"
+   ],
+   "more": true
+  },
+  "linhMyVN": {
+   "label": "US soldier (Vietnam war, jungle fatigues)",
+   "group": "Vietnam war",
+   "g": "m",
+   "pal": [
+    "#5d6340",
+    "#4a4f33",
+    "#2a2a2a"
+   ],
+   "more": true
+  },
+  "linhDuc": {
+   "label": "German soldier WW2 (field grey)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#5f6a52",
+    "#2f3a2a",
+    "#2a2a2a"
+   ],
+   "more": true
+  },
+  "siQuanDuc": {
+   "label": "German officer WW2",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#5f6a52",
+    "#2f3a2a"
+   ],
+   "more": true
+  },
+  "linhAnh": {
+   "label": "British soldier WW2 (battledress)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#8a7a4a",
+    "#c8b88a",
+    "#4a3a2a"
+   ],
+   "more": true
+  },
+  "siQuanAnh": {
+   "label": "British officer WW2",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#8a7a4a",
+    "#5a4a2e"
+   ],
+   "more": true
+  },
+  "linhMy": {
+   "label": "US soldier WW2 (olive drab)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#6b6440",
+    "#5a5436",
+    "#3a2a1a"
+   ],
+   "more": true
+  },
+  "linhXo": {
+   "label": "Soviet soldier WW2 (gymnastyorka)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#7a7a4a",
+    "#5a5030",
+    "#3a2a1a"
+   ],
+   "more": true
+  },
+  "linhNhat": {
+   "label": "Japanese soldier WW2",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#8a7a3a",
+    "#6a5a2a",
+    "#3a2a1a"
+   ],
+   "more": true
+  },
+  "linhPhap": {
+   "label": "French colonial soldier (1930s-1950s)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#c9b98a",
+    "#8a7a4a",
+    "#4a3a2a"
+   ],
+   "more": true
+  },
+  "siQuanPhap": {
+   "label": "French officer (colonial)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#e8dcb8",
+    "#c9b98a"
+   ],
+   "more": true
+  },
+  "tuBinh": {
+   "label": "Prisoner of war (worn uniform, patches)",
+   "group": "WW2 armies",
+   "g": "m",
+   "pal": [
+    "#7a7660",
+    "#5a5644",
+    "#9a8a6a"
+   ],
+   "more": true
   }
  },
  "cast": {
@@ -6830,5 +7128,2514 @@
   "staff",
   "sword",
   "torch"
- ]
+ ],
+ "motions": {
+  "walk/A": {
+   "action": "walk",
+   "feelings": [
+    "happy",
+    "eager",
+    "neutral",
+    "proud"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "walk/B": {
+   "action": "walk",
+   "feelings": [
+    "proud",
+    "smug",
+    "cool",
+    "bossy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "walk/C": {
+   "action": "walk",
+   "feelings": [
+    "nervous",
+    "shy",
+    "silly",
+    "cold"
+   ],
+   "energy": 2,
+   "views": [
+    "34",
+    "front"
+   ]
+  },
+  "walk/sad": {
+   "action": "walk",
+   "feelings": [
+    "sad",
+    "tired",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "walk/skip": {
+   "action": "walk",
+   "feelings": [
+    "happy",
+    "in love",
+    "excited"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "walk/pace": {
+   "action": "walk",
+   "feelings": [
+    "thinking",
+    "worried"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "run/A": {
+   "action": "run",
+   "feelings": [
+    "determined",
+    "angry",
+    "eager",
+    "neutral"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "run/B": {
+   "action": "run",
+   "feelings": [
+    "scared",
+    "panic",
+    "terrified"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "run/C": {
+   "action": "run",
+   "feelings": [
+    "sneaky",
+    "cool",
+    "smug",
+    "heroic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "34"
+   ]
+  },
+  "sit/A": {
+   "action": "sit",
+   "feelings": [
+    "happy",
+    "tired",
+    "neutral",
+    "relieved"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sit/B": {
+   "action": "sit",
+   "feelings": [
+    "nervous",
+    "old",
+    "scared",
+    "careful"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sit/C": {
+   "action": "sit",
+   "feelings": [
+    "cool",
+    "smug",
+    "proud",
+    "bossy"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wait/A": {
+   "action": "wait",
+   "feelings": [
+    "impatient",
+    "angry",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wait/B": {
+   "action": "wait",
+   "feelings": [
+    "nervous",
+    "worried",
+    "scared"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wait/C": {
+   "action": "wait",
+   "feelings": [
+    "bored",
+    "tired",
+    "sad"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "kneel/A": {
+   "action": "kneel",
+   "feelings": [
+    "sad",
+    "despair",
+    "defeated"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "kneel/B": {
+   "action": "kneel",
+   "feelings": [
+    "heroic",
+    "cool",
+    "proud",
+    "determined"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "kneel/C": {
+   "action": "kneel",
+   "feelings": [
+    "tired",
+    "defeated",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "crawl/A": {
+   "action": "crawl",
+   "feelings": [
+    "happy",
+    "silly",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "crawl/B": {
+   "action": "crawl",
+   "feelings": [
+    "sneaky",
+    "determined",
+    "careful"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "crawl/C": {
+   "action": "crawl",
+   "feelings": [
+    "scared",
+    "panic",
+    "terrified"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "jump/A": {
+   "action": "jump",
+   "feelings": [
+    "happy",
+    "eager",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "jump/B": {
+   "action": "jump",
+   "feelings": [
+    "scared",
+    "surprised",
+    "terrified"
+   ],
+   "energy": 3,
+   "views": [
+    "front"
+   ]
+  },
+  "jump/C": {
+   "action": "jump",
+   "feelings": [
+    "happy",
+    "in love",
+    "proud"
+   ],
+   "energy": 2,
+   "views": [
+    "front"
+   ]
+  },
+  "jump/joy": {
+   "action": "jump",
+   "feelings": [
+    "excited",
+    "happy"
+   ],
+   "energy": 3,
+   "views": [
+    "front"
+   ]
+  },
+  "fall/A": {
+   "action": "fall",
+   "feelings": [
+    "surprised",
+    "silly",
+    "neutral"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "fall/B": {
+   "action": "fall",
+   "feelings": [
+    "surprised",
+    "scared"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "fall/C": {
+   "action": "fall",
+   "feelings": [
+    "dead inside",
+    "tired",
+    "defeated",
+    "shocked"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "turn/A": {
+   "action": "turn",
+   "feelings": [
+    "surprised",
+    "shocked"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "turn/B": {
+   "action": "turn",
+   "feelings": [
+    "silly",
+    "confused",
+    "happy"
+   ],
+   "energy": 3,
+   "views": [
+    "front"
+   ]
+  },
+  "turn/C": {
+   "action": "turn",
+   "feelings": [
+    "suspicious",
+    "sneaky",
+    "angry"
+   ],
+   "energy": 1,
+   "views": [
+    "front",
+    "34",
+    "side"
+   ]
+  },
+  "idle/A": {
+   "action": "idle",
+   "feelings": [
+    "neutral",
+    "calm"
+   ],
+   "energy": 1,
+   "views": [
+    "34"
+   ]
+  },
+  "idle/B": {
+   "action": "idle",
+   "feelings": [
+    "impatient",
+    "angry"
+   ],
+   "energy": 2,
+   "views": [
+    "front"
+   ]
+  },
+  "idle/C": {
+   "action": "idle",
+   "feelings": [
+    "bored",
+    "tired",
+    "shy"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "react/dance": {
+   "action": "react",
+   "feelings": [
+    "happy",
+    "excited"
+   ],
+   "energy": 3,
+   "views": [
+    "front"
+   ]
+  },
+  "react/sob": {
+   "action": "react",
+   "feelings": [
+    "sad",
+    "despair"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "react/sigh": {
+   "action": "react",
+   "feelings": [
+    "sad",
+    "tired",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "34"
+   ]
+  },
+  "react/stomp": {
+   "action": "react",
+   "feelings": [
+    "angry",
+    "tantrum"
+   ],
+   "energy": 3,
+   "views": [
+    "front"
+   ]
+  },
+  "react/huff": {
+   "action": "react",
+   "feelings": [
+    "angry",
+    "offended",
+    "proud"
+   ],
+   "energy": 1,
+   "views": [
+    "front",
+    "back"
+   ]
+  },
+  "react/fury": {
+   "action": "react",
+   "feelings": [
+    "angry",
+    "furious"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "react/knees": {
+   "action": "react",
+   "feelings": [
+    "scared",
+    "nervous"
+   ],
+   "energy": 2,
+   "views": [
+    "front"
+   ]
+  },
+  "react/backaway": {
+   "action": "react",
+   "feelings": [
+    "scared",
+    "suspicious"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "react/hide": {
+   "action": "react",
+   "feelings": [
+    "scared",
+    "sneaky",
+    "shy"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "react/idea": {
+   "action": "react",
+   "feelings": [
+    "thinking",
+    "eager"
+   ],
+   "energy": 2,
+   "views": [
+    "34"
+   ]
+  },
+  "react/confused": {
+   "action": "react",
+   "feelings": [
+    "confused",
+    "thinking"
+   ],
+   "energy": 2,
+   "views": [
+    "front"
+   ]
+  },
+  "bike/A": {
+   "action": "bike",
+   "feelings": [
+    "happy",
+    "neutral",
+    "calm"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "bike/B": {
+   "action": "bike",
+   "feelings": [
+    "scared",
+    "panic",
+    "late"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "bike/C": {
+   "action": "bike",
+   "feelings": [
+    "tired",
+    "sad",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "ladder/A": {
+   "action": "ladder",
+   "feelings": [
+    "happy",
+    "eager",
+    "neutral"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "ladder/B": {
+   "action": "ladder",
+   "feelings": [
+    "scared",
+    "nervous"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "ladder/C": {
+   "action": "ladder",
+   "feelings": [
+    "tired",
+    "old",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "hammer/A": {
+   "action": "hammer",
+   "feelings": [
+    "proud",
+    "calm",
+    "neutral",
+    "happy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "hammer/B": {
+   "action": "hammer",
+   "feelings": [
+    "angry",
+    "furious",
+    "late"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "hammer/C": {
+   "action": "hammer",
+   "feelings": [
+    "silly",
+    "nervous",
+    "unlucky"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "push/A": {
+   "action": "push",
+   "feelings": [
+    "determined",
+    "neutral",
+    "angry"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "push/B": {
+   "action": "push",
+   "feelings": [
+    "smug",
+    "cool",
+    "proud",
+    "happy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "push/C": {
+   "action": "push",
+   "feelings": [
+    "tired",
+    "panic",
+    "defeated",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "inspect/A": {
+   "action": "inspect",
+   "feelings": [
+    "smug",
+    "proud",
+    "curious",
+    "neutral",
+    "cool"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "inspect/B": {
+   "action": "inspect",
+   "feelings": [
+    "curious",
+    "determined",
+    "confused",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "inspect/C": {
+   "action": "inspect",
+   "feelings": [
+    "scared",
+    "nervous",
+    "panic",
+    "suspicious"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "button/A": {
+   "action": "button",
+   "feelings": [
+    "smug",
+    "proud",
+    "cool",
+    "neutral",
+    "determined"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "button/B": {
+   "action": "button",
+   "feelings": [
+    "panic",
+    "scared",
+    "angry",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "button/C": {
+   "action": "button",
+   "feelings": [
+    "nervous",
+    "scared",
+    "suspicious"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "drink/A": {
+   "action": "drink",
+   "feelings": [
+    "smug",
+    "proud",
+    "calm",
+    "happy",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "drink/B": {
+   "action": "drink",
+   "feelings": [
+    "tired",
+    "silly",
+    "determined",
+    "thirsty"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "drink/C": {
+   "action": "drink",
+   "feelings": [
+    "surprised",
+    "panic",
+    "scared"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "write/A": {
+   "action": "write",
+   "feelings": [
+    "smug",
+    "proud",
+    "happy",
+    "cool"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "write/B": {
+   "action": "write",
+   "feelings": [
+    "angry",
+    "impatient",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "write/C": {
+   "action": "write",
+   "feelings": [
+    "confused",
+    "sad",
+    "bored",
+    "nervous"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phone/A": {
+   "action": "phone",
+   "feelings": [
+    "smug",
+    "cool",
+    "happy",
+    "calm",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phone/B": {
+   "action": "phone",
+   "feelings": [
+    "scared",
+    "nervous",
+    "awkward"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phone/C": {
+   "action": "phone",
+   "feelings": [
+    "angry",
+    "panic",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "eat/A": {
+   "action": "eat",
+   "feelings": [
+    "calm",
+    "happy",
+    "smug",
+    "proud"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "eat/B": {
+   "action": "eat",
+   "feelings": [
+    "hungry",
+    "silly",
+    "impatient",
+    "determined"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "eat/C": {
+   "action": "eat",
+   "feelings": [
+    "disgusted",
+    "scared",
+    "surprised",
+    "sad"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "desk/A": {
+   "action": "desk",
+   "feelings": [
+    "bored",
+    "tired",
+    "neutral",
+    "dead inside"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "desk/B": {
+   "action": "desk",
+   "feelings": [
+    "cool",
+    "smug",
+    "lazy",
+    "happy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "desk/C": {
+   "action": "desk",
+   "feelings": [
+    "tired",
+    "nervous",
+    "awkward",
+    "silly"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lean/A": {
+   "action": "lean",
+   "feelings": [
+    "cool",
+    "smug",
+    "calm",
+    "neutral",
+    "suspicious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lean/B": {
+   "action": "lean",
+   "feelings": [
+    "tired",
+    "sad",
+    "defeated",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lean/C": {
+   "action": "lean",
+   "feelings": [
+    "nervous",
+    "awkward",
+    "silly",
+    "scared"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "cheer/A": {
+   "action": "cheer",
+   "feelings": [
+    "happy",
+    "excited",
+    "proud"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "cheer/B": {
+   "action": "cheer",
+   "feelings": [
+    "smug",
+    "cool",
+    "determined",
+    "proud"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "cheer/C": {
+   "action": "cheer",
+   "feelings": [
+    "bored",
+    "neutral",
+    "dead inside",
+    "awkward"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sneak/A": {
+   "action": "sneak",
+   "feelings": [
+    "smug",
+    "silly",
+    "sneaky",
+    "suspicious",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sneak/B": {
+   "action": "sneak",
+   "feelings": [
+    "scared",
+    "nervous",
+    "surprised"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sneak/C": {
+   "action": "sneak",
+   "feelings": [
+    "panic",
+    "sneaky",
+    "awkward"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wave/A": {
+   "action": "wave",
+   "feelings": [
+    "happy",
+    "friendly",
+    "excited"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wave/B": {
+   "action": "wave",
+   "feelings": [
+    "shy",
+    "nervous",
+    "awkward"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "wave/C": {
+   "action": "wave",
+   "feelings": [
+    "panic",
+    "excited",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "thumbs/A": {
+   "action": "thumbs",
+   "feelings": [
+    "cool",
+    "smug",
+    "calm"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "thumbs/B": {
+   "action": "thumbs",
+   "feelings": [
+    "happy",
+    "excited",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "thumbs/C": {
+   "action": "thumbs",
+   "feelings": [
+    "bored",
+    "sarcastic",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "shrug/A": {
+   "action": "shrug",
+   "feelings": [
+    "confused",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "shrug/B": {
+   "action": "shrug",
+   "feelings": [
+    "smug",
+    "cool",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "shrug/C": {
+   "action": "shrug",
+   "feelings": [
+    "confused",
+    "sad",
+    "nervous"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "facepalm/A": {
+   "action": "facepalm",
+   "feelings": [
+    "annoyed",
+    "sad",
+    "defeated"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "facepalm/B": {
+   "action": "facepalm",
+   "feelings": [
+    "angry",
+    "annoyed"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "facepalm/C": {
+   "action": "facepalm",
+   "feelings": [
+    "tired",
+    "bored",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phew/A": {
+   "action": "phew",
+   "feelings": [
+    "relieved",
+    "nervous"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phew/B": {
+   "action": "phew",
+   "feelings": [
+    "hot",
+    "tired",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "phew/C": {
+   "action": "phew",
+   "feelings": [
+    "tired",
+    "defeated",
+    "sad"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "whisper/A": {
+   "action": "whisper",
+   "feelings": [
+    "sneaky",
+    "smug",
+    "suspicious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "whisper/B": {
+   "action": "whisper",
+   "feelings": [
+    "nervous",
+    "sneaky",
+    "scared"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "whisper/C": {
+   "action": "whisper",
+   "feelings": [
+    "silly",
+    "angry",
+    "excited"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "ears/A": {
+   "action": "ears",
+   "feelings": [
+    "annoyed",
+    "strain",
+    "angry"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "ears/B": {
+   "action": "ears",
+   "feelings": [
+    "silly",
+    "happy",
+    "bored"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "ears/C": {
+   "action": "ears",
+   "feelings": [
+    "scared",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "laugh/A": {
+   "action": "laugh",
+   "feelings": [
+    "happy",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "laugh/B": {
+   "action": "laugh",
+   "feelings": [
+    "smug",
+    "silly",
+    "mean"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "laugh/C": {
+   "action": "laugh",
+   "feelings": [
+    "happy",
+    "excited",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "smoke/A": {
+   "action": "smoke",
+   "feelings": [
+    "smug",
+    "proud",
+    "cool",
+    "calm"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "smoke/B": {
+   "action": "smoke",
+   "feelings": [
+    "nervous",
+    "awkward",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "smoke/C": {
+   "action": "smoke",
+   "feelings": [
+    "angry",
+    "cool",
+    "determined"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "board/A": {
+   "action": "board",
+   "feelings": [
+    "smug",
+    "proud",
+    "calm"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "board/B": {
+   "action": "board",
+   "feelings": [
+    "confused",
+    "awkward",
+    "nervous"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "board/C": {
+   "action": "board",
+   "feelings": [
+    "angry",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "peek/A": {
+   "action": "peek",
+   "feelings": [
+    "sneaky",
+    "smug",
+    "suspicious",
+    "curious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "peek/B": {
+   "action": "peek",
+   "feelings": [
+    "nervous",
+    "awkward",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "peek/C": {
+   "action": "peek",
+   "feelings": [
+    "scared",
+    "panic",
+    "surprised"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lie/A": {
+   "action": "lie",
+   "feelings": [
+    "calm",
+    "cool",
+    "happy",
+    "smug"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "lie/B": {
+   "action": "lie",
+   "feelings": [
+    "tired",
+    "sad",
+    "defeated",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "lie/C": {
+   "action": "lie",
+   "feelings": [
+    "panic",
+    "silly",
+    "strain"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "bin/A": {
+   "action": "bin",
+   "feelings": [
+    "panic",
+    "scared"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "bin/B": {
+   "action": "bin",
+   "feelings": [
+    "defeated",
+    "sad",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "bin/C": {
+   "action": "bin",
+   "feelings": [
+    "calm",
+    "silly",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "freefall/A": {
+   "action": "freefall",
+   "feelings": [
+    "panic",
+    "scared"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "freefall/B": {
+   "action": "freefall",
+   "feelings": [
+    "calm",
+    "bored",
+    "dead inside",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "freefall/C": {
+   "action": "freefall",
+   "feelings": [
+    "determined",
+    "strain",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "thrown/A": {
+   "action": "thrown",
+   "feelings": [
+    "defeated",
+    "sad",
+    "surprised"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "thrown/B": {
+   "action": "thrown",
+   "feelings": [
+    "panic",
+    "silly",
+    "awkward"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "thrown/C": {
+   "action": "thrown",
+   "feelings": [
+    "smug",
+    "cool",
+    "proud"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "dragged/A": {
+   "action": "dragged",
+   "feelings": [
+    "panic",
+    "scared",
+    "angry"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "dragged/B": {
+   "action": "dragged",
+   "feelings": [
+    "calm",
+    "bored",
+    "defeated",
+    "dead inside"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "dragged/C": {
+   "action": "dragged",
+   "feelings": [
+    "happy",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "wheel/A": {
+   "action": "wheel",
+   "feelings": [
+    "proud",
+    "smug",
+    "calm",
+    "determined"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "wheel/B": {
+   "action": "wheel",
+   "feelings": [
+    "scared",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "wheel/C": {
+   "action": "wheel",
+   "feelings": [
+    "tired",
+    "bored",
+    "awkward"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "back"
+   ]
+  },
+  "drive/A": {
+   "action": "drive",
+   "feelings": [
+    "calm",
+    "smug",
+    "cool",
+    "happy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "drive/B": {
+   "action": "drive",
+   "feelings": [
+    "angry",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "drive/C": {
+   "action": "drive",
+   "feelings": [
+    "scared",
+    "nervous",
+    "panic"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "horse/A": {
+   "action": "horse",
+   "feelings": [
+    "proud",
+    "smug",
+    "calm"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "horse/B": {
+   "action": "horse",
+   "feelings": [
+    "scared",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "horse/C": {
+   "action": "horse",
+   "feelings": [
+    "confused",
+    "awkward",
+    "silly"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "fish/A": {
+   "action": "fish",
+   "feelings": [
+    "calm",
+    "bored",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "fish/B": {
+   "action": "fish",
+   "feelings": [
+    "surprised",
+    "strain",
+    "excited"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "fish/C": {
+   "action": "fish",
+   "feelings": [
+    "tired",
+    "bored",
+    "awkward"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "lantern/A": {
+   "action": "lantern",
+   "feelings": [
+    "nervous",
+    "suspicious",
+    "curious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lantern/B": {
+   "action": "lantern",
+   "feelings": [
+    "determined",
+    "angry",
+    "proud"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "lantern/C": {
+   "action": "lantern",
+   "feelings": [
+    "scared",
+    "panic"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "pour/A": {
+   "action": "pour",
+   "feelings": [
+    "happy",
+    "proud",
+    "determined"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "pour/B": {
+   "action": "pour",
+   "feelings": [
+    "nervous",
+    "suspicious",
+    "curious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "pour/C": {
+   "action": "pour",
+   "feelings": [
+    "strain",
+    "tired",
+    "panic"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "revolver/A": {
+   "action": "revolver",
+   "feelings": [
+    "cool",
+    "determined",
+    "angry",
+    "smug"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "revolver/B": {
+   "action": "revolver",
+   "feelings": [
+    "scared",
+    "nervous",
+    "panic"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "revolver/C": {
+   "action": "revolver",
+   "feelings": [
+    "awkward",
+    "strain",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sword/A": {
+   "action": "sword",
+   "feelings": [
+    "proud",
+    "heroic",
+    "determined",
+    "smug"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sword/B": {
+   "action": "sword",
+   "feelings": [
+    "scared",
+    "panic",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sword/C": {
+   "action": "sword",
+   "feelings": [
+    "tired",
+    "strain",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "spear/A": {
+   "action": "spear",
+   "feelings": [
+    "determined",
+    "angry",
+    "proud"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "spear/B": {
+   "action": "spear",
+   "feelings": [
+    "scared",
+    "nervous"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "spear/C": {
+   "action": "spear",
+   "feelings": [
+    "angry",
+    "excited",
+    "heroic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "rope/A": {
+   "action": "rope",
+   "feelings": [
+    "strain",
+    "determined",
+    "nervous"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "rope/B": {
+   "action": "rope",
+   "feelings": [
+    "scared",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "rope/C": {
+   "action": "rope",
+   "feelings": [
+    "happy",
+    "silly",
+    "excited"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "jail/A": {
+   "action": "jail",
+   "feelings": [
+    "angry",
+    "panic",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "jail/B": {
+   "action": "jail",
+   "feelings": [
+    "sad",
+    "defeated",
+    "bored",
+    "tired"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "jail/C": {
+   "action": "jail",
+   "feelings": [
+    "smug",
+    "silly",
+    "awkward",
+    "happy"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "window/A": {
+   "action": "window",
+   "feelings": [
+    "strain",
+    "determined",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "window/B": {
+   "action": "window",
+   "feelings": [
+    "sneaky",
+    "smug",
+    "nervous"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "window/C": {
+   "action": "window",
+   "feelings": [
+    "panic",
+    "scared",
+    "awkward"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "handshake/A": {
+   "action": "handshake",
+   "feelings": [
+    "happy",
+    "proud",
+    "friendly"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "handshake/B": {
+   "action": "handshake",
+   "feelings": [
+    "smug",
+    "strain",
+    "silly"
+   ],
+   "energy": 3,
+   "views": [
+    "side"
+   ]
+  },
+  "handshake/C": {
+   "action": "handshake",
+   "feelings": [
+    "awkward",
+    "confused"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "counter/A": {
+   "action": "counter",
+   "feelings": [
+    "happy",
+    "calm",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "counter/B": {
+   "action": "counter",
+   "feelings": [
+    "nervous",
+    "sad",
+    "strain",
+    "suspicious"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "counter/C": {
+   "action": "counter",
+   "feelings": [
+    "angry",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "queue/A": {
+   "action": "queue",
+   "feelings": [
+    "calm",
+    "bored",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "queue/B": {
+   "action": "queue",
+   "feelings": [
+    "angry",
+    "impatient"
+   ],
+   "energy": 2,
+   "views": [
+    "side"
+   ]
+  },
+  "queue/C": {
+   "action": "queue",
+   "feelings": [
+    "tired",
+    "sad",
+    "defeated"
+   ],
+   "energy": 1,
+   "views": [
+    "side"
+   ]
+  },
+  "sunset/A": {
+   "action": "sunset",
+   "feelings": [
+    "calm",
+    "sad",
+    "neutral"
+   ],
+   "energy": 1,
+   "views": [
+    "back"
+   ]
+  },
+  "sunset/B": {
+   "action": "sunset",
+   "feelings": [
+    "happy",
+    "proud",
+    "excited"
+   ],
+   "energy": 2,
+   "views": [
+    "back"
+   ]
+  },
+  "sunset/C": {
+   "action": "sunset",
+   "feelings": [
+    "calm",
+    "silly",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "back"
+   ]
+  },
+  "sleep/A": {
+   "action": "sleep",
+   "feelings": [
+    "calm",
+    "happy",
+    "neutral",
+    "tired"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sleep/B": {
+   "action": "sleep",
+   "feelings": [
+    "angry",
+    "restless",
+    "annoyed",
+    "silly"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sleep/C": {
+   "action": "sleep",
+   "feelings": [
+    "scared",
+    "nervous",
+    "panic"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "carry/A": {
+   "action": "carry",
+   "feelings": [
+    "happy",
+    "proud",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "carry/B": {
+   "action": "carry",
+   "feelings": [
+    "tired",
+    "defeated",
+    "old"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "carry/C": {
+   "action": "carry",
+   "feelings": [
+    "nervous",
+    "scared",
+    "careful"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "dig/A": {
+   "action": "dig",
+   "feelings": [
+    "happy",
+    "eager",
+    "neutral"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "dig/B": {
+   "action": "dig",
+   "feelings": [
+    "tired",
+    "sad",
+    "bored"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "dig/C": {
+   "action": "dig",
+   "feelings": [
+    "angry",
+    "furious",
+    "late"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sweep/A": {
+   "action": "sweep",
+   "feelings": [
+    "happy",
+    "in love",
+    "neutral"
+   ],
+   "energy": 2,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sweep/B": {
+   "action": "sweep",
+   "feelings": [
+    "bored",
+    "tired",
+    "sad"
+   ],
+   "energy": 1,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  "sweep/C": {
+   "action": "sweep",
+   "feelings": [
+    "angry",
+    "impatient"
+   ],
+   "energy": 3,
+   "views": [
+    "side",
+    "front"
+   ]
+  }
+ }
 }
