@@ -1,0 +1,901 @@
+{
+ "title": "Đình chiến Giáng sinh 1914",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "words": "words.json",
+ "end": 639,
+ "puppet_pkg": [
+  "../../../engine/templates/vector2d_characters/code",
+  "cast"
+ ],
+ "caption": {
+  "y": 0.715,
+  "size": 0.039,
+  "max_words": 3,
+  "max_chars": 15
+ },
+ "cast": {
+  "tommy": {
+   "puppet": "cast:story_cast/tommy",
+   "height": 1.7,
+   "heads_tall": 2.8
+  },
+  "sarge": {
+   "puppet": "cast:story_cast/sarge",
+   "height": 1.75,
+   "heads_tall": 2.8
+  },
+  "fritz": {
+   "puppet": "cast:story_cast/fritz",
+   "height": 1.72,
+   "heads_tall": 2.8
+  }
+ },
+ "places": {
+  "trench__snow_night": {
+   "set": "trench__snow_night",
+   "light": "night",
+   "backdrop": 40.0,
+   "light_over": {
+    "top": "#0e1a44",
+    "hor": "#3c5592",
+    "sun": "#bcd0ff",
+    "si": 1.6,
+    "amb": "#6676b4",
+    "ai": 1.8,
+    "tint": "#d8e0ff"
+   }
+  },
+  "nomansland__snow_night": {
+   "set": "nomansland__snow_night",
+   "light": "night",
+   "backdrop": 40.0,
+   "light_over": {
+    "top": "#0e1a44",
+    "hor": "#3c5592",
+    "sun": "#bcd0ff",
+    "si": 1.6,
+    "amb": "#6676b4",
+    "ai": 1.8,
+    "tint": "#d8e0ff"
+   }
+  },
+  "nomansland__dawn": {
+   "set": "nomansland__dawn",
+   "light": "morning",
+   "backdrop": 40.0,
+   "light_over": {
+    "top": "#5a6fa8",
+    "hor": "#f6c7a0",
+    "sun": "#ffd6b0",
+    "si": 1.8,
+    "amb": "#a8b0d0",
+    "ai": 1.2,
+    "tint": "#fff0e4"
+   }
+  }
+ },
+ "props": {},
+ "takes": [
+  {
+   "id": "b001",
+   "place": "trench__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 0.0
+     },
+     "pos": [
+      2.065,
+      -16.117,
+      34.581
+     ],
+     "aim": [
+      0.033,
+      2.901,
+      0.0
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "hold": 0.05,
+     "lead": 5
+    },
+    {
+     "at": {
+      "s": 1.0
+     },
+     "pos": [
+      3.419,
+      -10.683,
+      15.75
+     ],
+     "aim": [
+      0.033,
+      2.901,
+      0.2
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "shows": [],
+     "hold": 0.6,
+     "travel": 0.95
+    }
+   ]
+  },
+  {
+   "id": "b002",
+   "place": "trench__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 1.475
+     },
+     "pos": [
+      -0.637,
+      -1.955,
+      1.781
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.275
+     ],
+     "lens": 24.0,
+     "framing": "C",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "tommy"
+    },
+    {
+     "at": {
+      "s": 2.479
+     },
+     "pos": [
+      -0.364,
+      -0.86,
+      1.564
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.275
+     ],
+     "lens": 24.0,
+     "framing": "C",
+     "subject": "tommy",
+     "shows": [
+      "tommy"
+     ],
+     "hold": 0.6,
+     "travel": 0.954
+    }
+   ]
+  },
+  {
+   "id": "b003",
+   "place": "trench__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 3.3
+     },
+     "pos": [
+      1.781,
+      -2.349,
+      0.963
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.26
+     ],
+     "lens": 24.0,
+     "framing": "M",
+     "subject": "tommy",
+     "shows": [
+      "tommy",
+      "sarge"
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "b004",
+   "place": "nomansland__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 5.05
+     },
+     "pos": [
+      14.253,
+      -5.797,
+      1.9
+     ],
+     "aim": [
+      0.095,
+      4.489,
+      1.4
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "hold": 0.05,
+     "lead": 5
+    },
+    {
+     "at": {
+      "s": 6.067
+     },
+     "pos": [
+      14.253,
+      -5.797,
+      1.9
+     ],
+     "aim": [
+      0.095,
+      4.489,
+      1.4
+     ],
+     "lens": 24.0,
+     "framing": "P",
+     "shows": [],
+     "hold": 0.6,
+     "travel": 0.968
+    }
+   ]
+  },
+  {
+   "id": "b005",
+   "place": "trench__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 6.9
+     },
+     "pos": [
+      -0.727,
+      -0.767,
+      1.61
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.312
+     ],
+     "lens": 24.0,
+     "framing": "C",
+     "subject": "sarge",
+     "shows": [
+      "sarge"
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "b006",
+   "place": "nomansland__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 8.484
+     },
+     "pos": [
+      -0.961,
+      -1.255,
+      0.727
+     ],
+     "aim": [
+      0.0,
+      2.6,
+      1.238
+     ],
+     "lens": 24.0,
+     "framing": "M",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "fritz"
+    },
+    {
+     "at": {
+      "s": 9.484
+     },
+     "pos": [
+      -0.549,
+      0.397,
+      0.946
+     ],
+     "aim": [
+      0.0,
+      2.6,
+      1.238
+     ],
+     "lens": 24.0,
+     "framing": "M",
+     "subject": "fritz",
+     "shows": [
+      "fritz"
+     ],
+     "hold": 0.6,
+     "travel": 0.95
+    }
+   ]
+  },
+  {
+   "id": "b007",
+   "place": "nomansland__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 10.1
+     },
+     "pos": [
+      0.603,
+      0.18,
+      0.15
+     ],
+     "aim": [
+      0.0,
+      2.6,
+      1.726
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "fritz"
+    },
+    {
+     "at": {
+      "s": 11.215
+     },
+     "pos": [
+      0.603,
+      0.18,
+      0.206
+     ],
+     "aim": [
+      0.0,
+      2.6,
+      1.376
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "subject": "fritz",
+     "shows": [
+      "fritz"
+     ],
+     "hold": 0.6,
+     "travel": 1.065
+    }
+   ]
+  },
+  {
+   "id": "b008",
+   "place": "nomansland__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 12.128
+     },
+     "pos": [
+      1.066,
+      0.595,
+      0.946
+     ],
+     "aim": [
+      0.0,
+      2.6,
+      1.238
+     ],
+     "lens": 24.0,
+     "framing": "M",
+     "subject": "fritz",
+     "shows": [
+      "fritz"
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "b009",
+   "place": "trench__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 13.7
+     },
+     "pos": [
+      -0.2,
+      -0.203,
+      1.434
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.275
+     ],
+     "lens": 24.0,
+     "framing": "C",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "tommy"
+    },
+    {
+     "at": {
+      "s": 14.572
+     },
+     "pos": [
+      -0.364,
+      -0.86,
+      1.564
+     ],
+     "aim": [
+      0.0,
+      0.6,
+      1.275
+     ],
+     "lens": 24.0,
+     "framing": "C",
+     "subject": "tommy",
+     "shows": [
+      "tommy"
+     ],
+     "hold": 0.6,
+     "travel": 0.822
+    }
+   ]
+  },
+  {
+   "id": "b010",
+   "place": "nomansland__snow_night",
+   "stations": [
+    {
+     "at": {
+      "s": 14.872
+     },
+     "pos": [
+      1.688,
+      -0.226,
+      0.833
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.221
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "tommy"
+    },
+    {
+     "at": {
+      "s": 16.097
+     },
+     "pos": [
+      3.068,
+      -1.229,
+      0.516
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.221
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "subject": "tommy",
+     "shows": [
+      "tommy",
+      "fritz"
+     ],
+     "hold": 0.6,
+     "travel": 1.175
+    }
+   ]
+  },
+  {
+   "id": "b011",
+   "place": "nomansland__dawn",
+   "stations": [
+    {
+     "at": {
+      "s": 17.1
+     },
+     "pos": [
+      -0.04,
+      -0.463,
+      0.891
+     ],
+     "aim": [
+      0.3,
+      0.9,
+      0.11
+     ],
+     "lens": 35.0,
+     "framing": "O",
+     "hold": 0.05,
+     "lead": 5
+    },
+    {
+     "at": {
+      "s": 17.82
+     },
+     "pos": [
+      0.106,
+      0.121,
+      0.556
+     ],
+     "aim": [
+      0.3,
+      0.9,
+      0.11
+     ],
+     "lens": 35.0,
+     "framing": "O",
+     "shows": [
+      "ball"
+     ],
+     "hold": 0.6,
+     "travel": 0.67
+    }
+   ]
+  },
+  {
+   "id": "b012",
+   "place": "nomansland__dawn",
+   "stations": [
+    {
+     "at": {
+      "s": 18.12
+     },
+     "pos": [
+      3.68,
+      1.918,
+      0.516
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.221
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "hold": 0.05,
+     "lead": 5,
+     "subject": "tommy"
+    },
+    {
+     "at": {
+      "s": 19.869
+     },
+     "pos": [
+      3.068,
+      -1.229,
+      0.516
+     ],
+     "aim": [
+      0.0,
+      1.0,
+      1.221
+     ],
+     "lens": 24.0,
+     "framing": "W",
+     "subject": "tommy",
+     "shows": [
+      "tommy",
+      "fritz"
+     ],
+     "hold": 0.6,
+     "travel": 1.699
+    }
+   ]
+  }
+ ],
+ "acts": [
+  {
+   "who": "tommy",
+   "at": 0,
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "visible": false,
+   "view": "front",
+   "pose": "crouch",
+   "face": "k:sad"
+  },
+  {
+   "who": "tommy",
+   "visible": true,
+   "view": "front",
+   "pose": "crouch",
+   "face": "k:sad",
+   "at": 39
+  },
+  {
+   "who": "tommy",
+   "at": 92,
+   "pos": [
+    -0.95,
+    1.0,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "tommy",
+   "visible": true,
+   "view": "34",
+   "pose": "crouch",
+   "face": "k:sad",
+   "dir": 1,
+   "at": 94
+  },
+  {
+   "who": "sarge",
+   "at": 0,
+   "pos": [
+    0.95,
+    1.0,
+    0.0
+   ],
+   "visible": false,
+   "view": "34",
+   "pose": "hands_hips",
+   "face": "grumpy",
+   "dir": -1
+  },
+  {
+   "who": "sarge",
+   "visible": true,
+   "view": "34",
+   "pose": "hands_hips",
+   "face": "grumpy",
+   "dir": -1,
+   "at": 94
+  },
+  {
+   "who": "tommy",
+   "at": 147,
+   "visible": false
+  },
+  {
+   "who": "sarge",
+   "at": 147,
+   "visible": false
+  },
+  {
+   "who": "sarge",
+   "at": 200,
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "sarge",
+   "visible": true,
+   "view": "front",
+   "pose": "stand",
+   "face": "k:surprised",
+   "at": 202
+  },
+  {
+   "who": "sarge",
+   "at": 223,
+   "face": "k:skeptical",
+   "view": "34",
+   "dir": 1
+  },
+  {
+   "who": "fritz",
+   "at": 0,
+   "pos": [
+    0.0,
+    2.6,
+    0.0
+   ],
+   "visible": false,
+   "view": "front",
+   "pose": "stand",
+   "face": "k:happy"
+  },
+  {
+   "who": "fritz",
+   "visible": true,
+   "view": "front",
+   "pose": "stand",
+   "face": "k:happy",
+   "at": 250
+  },
+  {
+   "who": "sarge",
+   "at": 250,
+   "visible": false
+  },
+  {
+   "who": "fritz",
+   "at": 267,
+   "face": "k:talk",
+   "say": [
+    32,
+    34
+   ]
+  },
+  {
+   "who": "fritz",
+   "visible": true,
+   "view": "front",
+   "pose": "reach_up",
+   "face": "k:nervous",
+   "at": 298
+  },
+  {
+   "who": "fritz",
+   "visible": true,
+   "view": "front",
+   "pose": "hold_up",
+   "face": "k:nervousSmile",
+   "prop": "lantern",
+   "hand": "R",
+   "at": 359
+  },
+  {
+   "who": "tommy",
+   "at": 404,
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "tommy",
+   "visible": true,
+   "view": "front",
+   "pose": "stand",
+   "face": "jawdrop",
+   "at": 406
+  },
+  {
+   "who": "fritz",
+   "at": 406,
+   "visible": false
+  },
+  {
+   "who": "tommy",
+   "at": 439,
+   "pos": [
+    -0.7,
+    -0.15,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "tommy",
+   "visible": true,
+   "view": "34",
+   "pose": "stand",
+   "face": "k:nervous",
+   "dir": 1,
+   "at": 441
+  },
+  {
+   "who": "fritz",
+   "at": 439,
+   "pos": [
+    1.5,
+    2.7,
+    0.0
+   ],
+   "move_s": 0.03333333333333333,
+   "linear": true
+  },
+  {
+   "who": "fritz",
+   "visible": true,
+   "view": "34",
+   "pose": "stand",
+   "face": "k:nervousSmile",
+   "dir": -1,
+   "at": 441
+  },
+  {
+   "who": "tommy",
+   "at": 461,
+   "pos": [
+    -0.95,
+    1.0,
+    0.0
+   ],
+   "walk": true,
+   "move_s": 0.8
+  },
+  {
+   "who": "fritz",
+   "at": 461,
+   "pos": [
+    0.95,
+    1.0,
+    0.0
+   ],
+   "walk": true,
+   "move_s": 0.8
+  },
+  {
+   "who": "tommy",
+   "at": 508,
+   "visible": false
+  },
+  {
+   "who": "fritz",
+   "at": 508,
+   "visible": false
+  },
+  {
+   "who": "tommy",
+   "visible": true,
+   "view": "34",
+   "pose": "cheer",
+   "face": "k:laugh",
+   "dir": 1,
+   "at": 539
+  },
+  {
+   "who": "fritz",
+   "visible": true,
+   "view": "34",
+   "pose": "point_out",
+   "face": "k:happy",
+   "dir": -1,
+   "at": 539
+  }
+ ],
+ "fx": [
+  {
+   "at": {
+    "s": 13.011
+   },
+   "kind": "glow",
+   "pos": [
+    0.0,
+    2.6,
+    1.462
+   ]
+  },
+  {
+   "at": {
+    "s": 18.318
+   },
+   "kind": "dust_puff",
+   "pos": [
+    0.3,
+    0.9,
+    0.11
+   ]
+  }
+ ],
+ "moods": [],
+ "kicks": [],
+ "tween": {
+  "frames": 4,
+  "ease": "out"
+ }
+}

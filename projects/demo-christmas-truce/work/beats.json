@@ -1,0 +1,305 @@
+[
+ {
+  "n": 1,
+  "where": "cards/01.json beat 1",
+  "t0": 0.0,
+  "t1": 1.475,
+  "place": "trench",
+  "light": "trench__snow_night",
+  "text": "Đêm Giáng sinh năm 1914,",
+  "idea": "the frozen British trench at night, snow falling, nobody moving",
+  "says": "",
+  "cast": [],
+  "shots": [
+   {
+    "frame": "A",
+    "of": "place",
+    "move": "crane_down"
+   }
+  ],
+  "stations": [
+   0.0,
+   1.0
+  ]
+ },
+ {
+  "n": 2,
+  "where": "cards/01.json beat 2",
+  "t0": 1.475,
+  "t1": 3.3,
+  "place": "trench",
+  "light": "trench__snow_night",
+  "text": "mặt trận phía Tây lạnh cóng.",
+  "idea": "a young British soldier shivering, hugging himself",
+  "says": "",
+  "cast": [
+   "tommy"
+  ],
+  "shots": [
+   {
+    "frame": "C",
+    "of": "tommy",
+    "move": "push_in"
+   }
+  ],
+  "stations": [
+   1.475,
+   2.479
+  ]
+ },
+ {
+  "n": 3,
+  "where": "cards/01.json beat 3",
+  "t0": 3.3,
+  "t1": 5.05,
+  "place": "trench",
+  "light": "trench__snow_night",
+  "text": "Lính Anh co ro trong chiến hào,",
+  "idea": "two Tommies huddled by the sandbags, breath and snow",
+  "says": "",
+  "cast": [
+   "tommy",
+   "sarge"
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": [
+     "tommy",
+     "sarge"
+    ],
+    "side": "right"
+   }
+  ],
+  "stations": [
+   3.3
+  ]
+ },
+ {
+  "n": 4,
+  "where": "cards/01.json beat 4",
+  "t0": 5.05,
+  "t1": 6.9,
+  "place": "nomansland",
+  "light": "nomansland__snow_night",
+  "text": "cách quân Đức chỉ vài chục mét.",
+  "idea": "the wire and the dark ground between the two trenches",
+  "says": "",
+  "cast": [],
+  "shots": [
+   {
+    "frame": "P",
+    "of": "place",
+    "move": "track_right"
+   }
+  ],
+  "stations": [
+   5.05,
+   6.067
+  ]
+ },
+ {
+  "n": 5,
+  "where": "cards/01.json beat 5",
+  "t0": 6.9,
+  "t1": 8.484,
+  "place": "trench",
+  "light": "trench__snow_night",
+  "text": "Bỗng từ phía bên kia,",
+  "idea": "the sergeant turns his head, listening",
+  "says": "",
+  "cast": [
+   "sarge"
+  ],
+  "shots": [
+   {
+    "frame": "C",
+    "of": "sarge",
+    "side": "left"
+   }
+  ],
+  "stations": [
+   6.9
+  ]
+ },
+ {
+  "n": 6,
+  "where": "cards/01.json beat 6",
+  "t0": 8.484,
+  "t1": 10.1,
+  "place": "nomansland",
+  "light": "nomansland__snow_night",
+  "text": "ai đó cất tiếng hát.",
+  "idea": "a German soldier singing in his trench",
+  "says": "",
+  "cast": [
+   "fritz"
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": "fritz",
+    "move": "push_in"
+   }
+  ],
+  "stations": [
+   8.484,
+   9.484
+  ]
+ },
+ {
+  "n": 7,
+  "where": "cards/01.json beat 7",
+  "t0": 10.1,
+  "t1": 12.128,
+  "place": "nomansland",
+  "light": "nomansland__snow_night",
+  "text": "Một người lính Đức trèo lên,",
+  "idea": "the German climbs onto the parapet, seen from below",
+  "says": "",
+  "cast": [
+   "fritz"
+  ],
+  "shots": [
+   {
+    "frame": "L",
+    "of": "fritz",
+    "move": "crane_up"
+   }
+  ],
+  "stations": [
+   10.1,
+   11.215
+  ]
+ },
+ {
+  "n": 8,
+  "where": "cards/01.json beat 8",
+  "t0": 12.128,
+  "t1": 13.7,
+  "place": "nomansland",
+  "light": "nomansland__snow_night",
+  "text": "tay giơ cao cây nến.",
+  "idea": "he raises a candle high, the light on his face",
+  "says": "",
+  "cast": [
+   "fritz"
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": "fritz",
+    "side": "right"
+   }
+  ],
+  "stations": [
+   12.128
+  ]
+ },
+ {
+  "n": 9,
+  "where": "cards/01.json beat 9",
+  "t0": 13.7,
+  "t1": 14.872,
+  "place": "trench",
+  "light": "trench__snow_night",
+  "text": "Không ai nổ súng.",
+  "idea": "Tommy lowers his rifle, mouth open",
+  "says": "",
+  "cast": [
+   "tommy"
+  ],
+  "shots": [
+   {
+    "frame": "C",
+    "of": "tommy",
+    "move": "pull_out"
+   }
+  ],
+  "stations": [
+   13.7,
+   14.572
+  ]
+ },
+ {
+  "n": 10,
+  "where": "cards/01.json beat 10",
+  "t0": 14.872,
+  "t1": 17.1,
+  "place": "nomansland",
+  "light": "nomansland__snow_night",
+  "text": "Hai bên bước ra vùng đất trống.",
+  "idea": "both soldiers walk out and meet in the middle",
+  "says": "",
+  "cast": [
+   "tommy",
+   "fritz"
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "tommy",
+     "fritz"
+    ],
+    "move": "pull_out"
+   }
+  ],
+  "stations": [
+   14.872,
+   16.097
+  ]
+ },
+ {
+  "n": 11,
+  "where": "cards/01.json beat 11",
+  "t0": 17.1,
+  "t1": 18.12,
+  "place": "nomansland",
+  "light": "nomansland__dawn",
+  "text": "Và sáng hôm sau,",
+  "idea": "morning on the same ground, the ball in the snow",
+  "says": "",
+  "cast": [],
+  "shots": [
+   {
+    "frame": "O",
+    "of": "ball",
+    "move": "push_in"
+   }
+  ],
+  "stations": [
+   17.1,
+   17.82
+  ]
+ },
+ {
+  "n": 12,
+  "where": "cards/01.json beat 12",
+  "t0": 18.12,
+  "t1": 21.3,
+  "place": "nomansland",
+  "light": "nomansland__dawn",
+  "text": "họ đá bóng với nhau giữa chiến trường.",
+  "idea": "Tommy and Fritz kick the ball and laugh",
+  "says": "",
+  "cast": [
+   "tommy",
+   "fritz"
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "tommy",
+     "fritz"
+    ],
+    "move": "orbit_left"
+   }
+  ],
+  "stations": [
+   18.12,
+   19.869
+  ]
+ }
+]

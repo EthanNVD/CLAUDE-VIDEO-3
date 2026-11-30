@@ -2,25 +2,6 @@ node_modules/
 _upstream/
 __pycache__/
 *.pyc
-projects/*/work/
-projects/*/out/
-projects/*/review/
-projects/*/input/*.wav
-projects/*/input/*.mp3
-projects/*/input/*.m4a
-*.mp4
 catalog/_build/
+projects/*/work/frames/
 .env
-# heavy reference media stays local (re-fetch from the RicksClips repo if needed)
-reference/ricksclips/videos/
-reference/ricksclips/sheets_png/
-reference/ricksclips/look_locked/
-reference/ricksclips/library/**/*.png
-reference/ricksclips/library/**/*.jpg
-reference/ricksclips/library/**/*.mp4
-assets/sfx/*.wav
-catalog/_build/
-reference/ricksclips/library/**/*.wav
-reference/ricksclips/library/**/*.mp3
-reference/ricksclips/library/**/*.m4a
-reference/ricksclips/library/**/*.webp

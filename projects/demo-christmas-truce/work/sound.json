@@ -1,0 +1,91 @@
+{
+ "cues": [],
+ "places": {
+  "1": "trench",
+  "2": "trench",
+  "3": "trench",
+  "4": "nomansland",
+  "5": "trench",
+  "6": "nomansland",
+  "7": "nomansland",
+  "8": "nomansland",
+  "9": "trench",
+  "10": "nomansland",
+  "11": "nomansland",
+  "12": "nomansland"
+ },
+ "beats": [
+  [
+   1,
+   0.0,
+   1.475,
+   "trench"
+  ],
+  [
+   2,
+   1.475,
+   3.3,
+   "trench"
+  ],
+  [
+   3,
+   3.3,
+   5.05,
+   "trench"
+  ],
+  [
+   4,
+   5.05,
+   6.9,
+   "nomansland"
+  ],
+  [
+   5,
+   6.9,
+   8.484,
+   "trench"
+  ],
+  [
+   6,
+   8.484,
+   10.1,
+   "nomansland"
+  ],
+  [
+   7,
+   10.1,
+   12.128,
+   "nomansland"
+  ],
+  [
+   8,
+   12.128,
+   13.7,
+   "nomansland"
+  ],
+  [
+   9,
+   13.7,
+   14.872,
+   "trench"
+  ],
+  [
+   10,
+   14.872,
+   17.1,
+   "nomansland"
+  ],
+  [
+   11,
+   17.1,
+   18.12,
+   "nomansland"
+  ],
+  [
+   12,
+   18.12,
+   21.3,
+   "nomansland"
+  ]
+ ]
+}
