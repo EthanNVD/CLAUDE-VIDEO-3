@@ -1,0 +1,25 @@
+# Attribution and licences
+
+This repository builds on two public projects. Their licences and the parts used:
+
+## RicksClips V1.1 - Nur Mohammad Duari (Viral Shorts by CB)
+- Source: https://github.com/NurMohammadDuari/ricksclips-animation-skill - licence **CC BY 4.0**
+  (https://creativecommons.org/licenses/by/4.0/). Copy of the licence: `engine/LICENSE-RicksClips-CC-BY-4.0.txt`.
+- Used, with changes listed in `engine/PATCHES.md`:
+  - `engine/templates/threejs_film/` - the three.js film player and renderers (film.js, render*.mjs, puppets.mjs, poses.mjs, look3d.mjs ...);
+  - `engine/templates/vector2d_characters/` - the 2D character rig, faces, 509 outfits, hats, helmets, hair, 150 cast sheets;
+  - `engine/templates/motion_styles/`, `pieces/`, `audio/`; `engine/tools/film_plan.py` and the measuring tools;
+  - reference material in `reference/ricksclips/` (rule books, library of pitfalls/solutions, sample animatics, cast sheet pictures).
+- Credit line for published work, if wanted: "3D cartoon engine based on RicksClips by Nur Mohammad Duari (CC BY 4.0)".
+
+## lemo-opuscar - LemoLab (SecondFirst Pty Ltd)
+- Source: https://github.com/lemomo-ai/lemo-opuscar - code **MIT**, docs and prompts CC BY-NC 4.0.
+- Used as design reference only (render-by-frame pipeline, loudness mastering, language-aware captions, review sheets). No
+  doc text of lemo-opuscar is copied into this repository; its clone lives in `_upstream/` (git-ignored, local only).
+
+## three.js
+- `engine/templates/threejs_film/vendor/three.module.js` - MIT, see `engine/templates/threejs_film/vendor/LICENSE_three.txt`.
+
+## The old repo (youtubeclaude-video, same owner)
+- `tools/sfx_synth.py` and `assets/sfx/` (procedural sound effects), the mixing approach in `tools/mix.py`, and the
+  YouTube/storytelling guides in `reference/old-repo/`.

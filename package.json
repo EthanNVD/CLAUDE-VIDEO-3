@@ -1,0 +1,9 @@
+{
+  "name": "youtubeclaude-story3d",
+  "private": true,
+  "type": "module",
+  "description": "Narration -> 3D-cartoon story video (three.js sets + 2D puppets), vertical or horizontal.",
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
