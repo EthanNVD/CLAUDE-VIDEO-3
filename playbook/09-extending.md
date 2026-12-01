@@ -29,6 +29,11 @@ eras; check the groups in `catalog/CAST.md` before deciding it is missing.
 Use the closest face (144) and pose (58). Faces carry most of the acting; a pose that is not exact is fine when the face,
 the prop and the camera tell the action.
 
-## Animals, crowds
-- Animals are not in the kit yet: show their effect (a cart, a stable, tracks, a sound) or add a simple maker.
-- A crowd = 3-5 cast members with the same outfit and different colours/faces, plus `back`/`far` spots.
+## Animals, crowds, fleets
+- Animals: `{"animal": "horse" | "buffalo" | "elephant" | "dog" | "chicken" | "pigeon" | "pig"}` (`catalog/CAST.md`).
+  A new animal is a drawer in `kit/animals.mjs`.
+- A crowd near the camera = a beat's `extras` (one look, up to 40 people, each a little different; `playbook/04-beats.md`).
+  A crowd far away = the item `troops` (small cut-outs).
+- A fleet / a convoy = several items (`junk`, `war_boat`, `boat`, `truck`, `tank` ...) with ids, moved by a beat's `things`.
+- A new kind of boat: build it with the kit's `hull()` helper (a side profile extruded across the beam, see `junk` in
+  `kit/story_kit.js`), then `python tools/make.py catalog`.

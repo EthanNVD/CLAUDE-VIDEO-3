@@ -3,7 +3,13 @@ import { buildStage } from './_story_kit.js';
 export const layout = {
  "type": "outdoor",
  "ground": "dirt",
- "backdrop": "hills",
+ "backdrop": "none",
+ "far": [
+  "karst",
+  "treeline",
+  "village"
+ ],
+ "haze": 0.4,
  "items": [
   {
    "kind": "house_vn",
@@ -15,18 +21,18 @@ export const layout = {
   {
    "kind": "banyan",
    "at": [
-    4,
-    6
+    4.5,
+    7
    ]
   },
   {
    "kind": "rice_field",
    "at": [
     0,
-    12
+    14
    ],
-   "w": 14,
-   "d": 5
+   "w": 22,
+   "d": 7
   },
   {
    "kind": "haystack",
@@ -49,6 +55,105 @@ export const layout = {
     -1.8,
     4.5
    ]
+  },
+  {
+   "kind": "house_vn",
+   "at": [
+    -11,
+    12
+   ],
+   "rot": 15
+  },
+  {
+   "kind": "house_vn",
+   "at": [
+    10,
+    22
+   ],
+   "rot": -10
+  },
+  {
+   "kind": "haystack",
+   "at": [
+    7,
+    10
+   ]
+  },
+  {
+   "kind": "scatter",
+   "what": "bamboo",
+   "line": [
+    [
+     -30,
+     10
+    ],
+    [
+     -6,
+     10
+    ]
+   ],
+   "gap": 2.6,
+   "seed": 21
+  },
+  {
+   "kind": "scatter",
+   "what": "banana",
+   "area": [
+    -16,
+    2,
+    -6,
+    14
+   ],
+   "n": 6,
+   "min_gap": 2.2,
+   "seed": 22
+  },
+  {
+   "kind": "scatter",
+   "what": "palm",
+   "area": [
+    -30,
+    16,
+    30,
+    40
+   ],
+   "n": 14,
+   "min_gap": 4,
+   "hs": [
+    6,
+    9
+   ],
+   "seed": 23
+  },
+  {
+   "kind": "scatter",
+   "what": "tree",
+   "area": [
+    6,
+    -6,
+    30,
+    30
+   ],
+   "n": 16,
+   "min_gap": 3,
+   "scale": [
+    1,
+    1.7
+   ],
+   "seed": 24
+  },
+  {
+   "kind": "scatter",
+   "what": "grass",
+   "area": [
+    -12,
+    -6,
+    6,
+    6
+   ],
+   "n": 12,
+   "min_gap": 2,
+   "seed": 26
   }
  ],
  "spots": {

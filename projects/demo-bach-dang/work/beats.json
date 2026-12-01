@@ -7,7 +7,7 @@
   "place": "bando",
   "light": "bando__golden__b1",
   "text": "Năm 938, quân Nam Hán kéo thuyền chiến từ Quảng Châu vào sông Bạch Đằng.",
-  "idea": "a parchment map: the enemy fleet sails from Guangzhou into the Bach Dang river",
+  "idea": "a parchment map of the era: the Nam Han fleet sails from Guangzhou along the coast into the Bach Dang river",
   "says": "",
   "music": null,
   "cast": [],
@@ -31,12 +31,18 @@
   "place": "song",
   "light": "song__dusk",
   "text": "Ngô Quyền cho quân đóng cọc gỗ đầu bịt sắt xuống lòng sông.",
-  "idea": "Ngo Quyen points at the river, soldiers hammer stakes",
+  "idea": "Ngo Quyen points at the river; his men hammer iron-tipped stakes along the bank; far off, the enemy junks are already coming",
   "says": "",
   "music": null,
   "cast": [
    "ngoquyen",
-   "linh1"
+   "linh1",
+   "x_linh1_1",
+   "x_linh1_2",
+   "x_linh1_3",
+   "x_linh1_4",
+   "x_linh1_5",
+   "x_linh1_6"
   ],
   "shots": [
    {
@@ -49,8 +55,9 @@
    },
    {
     "on": "lòng sông",
-    "frame": "P",
+    "frame": "B",
     "of": "coc",
+    "side": "far_left",
     "move": "push_in"
    }
   ],
@@ -66,22 +73,30 @@
   "t0": 8.1,
   "t1": 12.1,
   "place": "song",
-  "light": "song__night",
+  "light": "song__dusk",
   "text": "Thuyền giặc tràn vào, rồi mắc kẹt khi nước rút.",
-  "idea": "the enemy boats run onto the stakes, a crash",
+  "idea": "the enemy junks pour in and run onto the stakes; the tide falls, the stakes rise out of the water and the junks stick, tilting",
   "says": "",
   "music": "build",
   "cast": [],
   "shots": [
    {
-    "frame": "P",
-    "of": "thuyen",
-    "move": "track_right"
+    "frame": "B",
+    "of": "coc",
+    "side": "far_left"
+   },
+   {
+    "on": "mắc kẹt",
+    "frame": "B",
+    "of": "coc",
+    "side": "left",
+    "move": "push_in"
    }
   ],
   "stations": [
    8.1,
-   10.3
+   8.603,
+   10.203
   ]
  },
  {
@@ -92,13 +107,31 @@
   "place": "song",
   "light": "song__dusk",
   "text": "Quân ta từ hai bờ đổ ra, đại thắng.",
-  "idea": "the Dai Viet soldiers cheer on the bank",
+  "idea": "the Dai Viet army pours out on both banks and cheers; the stuck enemy junks burn",
   "says": "",
   "music": "payoff",
   "cast": [
    "linh1",
    "linh2",
-   "ngoquyen"
+   "ngoquyen",
+   "x_linh1_1",
+   "x_linh1_2",
+   "x_linh1_3",
+   "x_linh1_4",
+   "x_linh1_5",
+   "x_linh1_6",
+   "x_linh1_7",
+   "x_linh1_8",
+   "x_linh1_9",
+   "x_linh1_10",
+   "x_linh1_11",
+   "x_linh1_12",
+   "x_linh1_13",
+   "x_linh1_14",
+   "x_linh1_15",
+   "x_linh1_16",
+   "x_linh1_17",
+   "x_linh1_18"
   ],
   "shots": [
    {
@@ -108,11 +141,19 @@
      "linh2"
     ],
     "move": "pull_out"
+   },
+   {
+    "on": "đại",
+    "frame": "B",
+    "of": "coc",
+    "side": "far_left",
+    "height": 2
    }
   ],
   "stations": [
    12.1,
-   14.19
+   14.19,
+   14.743
   ]
  },
  {
@@ -132,18 +173,26 @@
   ],
   "shots": [
    {
+    "on": "bên",
+    "frame": "B",
+    "of": "rice_field",
+    "side": "right",
+    "move": "crane_down"
+   },
+   {
+    "on": "bình yên",
     "frame": "W",
     "of": [
      "nongdan",
      "trau"
     ],
-    "side": "right",
-    "move": "crane_down"
+    "side": "right"
    }
   ],
   "stations": [
    15.9,
-   18.32
+   16.943,
+   18.457
   ]
  }
 ]

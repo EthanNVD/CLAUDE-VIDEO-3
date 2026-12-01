@@ -278,6 +278,13 @@ class Camera:
         pos = [c[0] + math.sin(a) * d * 0.9, c[1] - math.cos(a) * d * 0.9, c[2] + d * 0.5]
         return pos, list(c), lens
 
+    def battle(self, c, size, side_deg):
+        """B: a high three-quarter view over a big scene (a river battle, an army, a fleet): things stop hiding each other"""
+        m = max(6.0, size)
+        d = max(11.0, m * 1.15) * (1.0 if not self.landscape else 0.85)
+        a = math.radians(side_deg)
+        return [c[0] + math.sin(a) * d, c[1] - math.cos(a) * d, max(5.5, d * 0.5)], [c[0], c[1], 0.6], self.base_lens
+
     def place(self, c, size, side_deg, high=False):
         m = max(4.0, size)
         d = max(6.5, m * 1.25) * (1.0 if not self.landscape else 0.85)
@@ -316,6 +323,30 @@ NO_PROPS = {"lantern"}                         # its props are a dark night box:
 
 SEE_THROUGH = {"trench", "rice_field", "river", "crater", "rug", "mat", "grass", "flowers", "hill", "mountain", "text_card"}
 
+# A person is a FLAT CARD standing in 3D. A thing that shares their spot, or stands between the lens and their face, cuts through
+# the card on screen (a desk slicing the face, a chair back covering the body). playbook/10-mistakes.md shows each case.
+SOLID_KINDS = {"table", "desk", "counter", "market_stall", "cabinet", "shelf", "bookcase", "filing_cabinet", "fireplace", "stove", "altar",
+               "crate", "barrel", "sacks", "sandbags", "well", "haystack", "woodpile", "printing_press", "cart", "chest"}   # a person inside = an error
+SEAT_KINDS = {"chair", "bench", "throne", "bed", "bunk"}        # inside is fine only for a sitting / lying pose
+BIG_KINDS = {"hut", "house", "house_vn", "pagoda", "church", "castle_wall", "castle_tower", "watchtower", "tent", "bunker", "wall",
+             "truck", "jeep", "tank", "tank_tiger", "tank_t34", "tank_sherman", "cannon", "train_wagon", "locomotive", "ship", "plane",
+             "plane_biplane", "plane_fighter", "plane_bomber", "helicopter", "warship", "submarine", "car", "cyclo", "bicycle", "cargo_bike",
+             "dinh_lang", "pho_hanoi", "christmas_tree"}           # a person inside = a warning
+BEHIND_KINDS = {"table", "desk", "counter", "market_stall"}     # the kit gives them a "<id>_behind" spot
+SIT_KINDS = {"chair", "bench", "throne"}                        # the kit gives them a "<id>_sit" spot
+ANIMAL_R = {"horse": 1.3, "buffalo": 1.3, "elephant": 2.0, "dog": 0.6, "pig": 0.7, "chicken": 0.35, "pigeon": 0.3}
+
+
+def seated(pose):
+    p = str(pose)
+    return "sit" in p or "lie" in p or "sleep" in p
+
+
+def solid(bx):
+    """(centre, size) of a thing's solid part at body height (kit: no thin posts, no awning or roof above the head)"""
+    sb = bx.get("sb")
+    return (sb["c"], sb["s"]) if sb else (bx["c"], bx["s"])
+
 
 def seg_hits_box(p, q, c, s, pad=0.05):
     """does the segment p->q pass through the axis-aligned box (centre c, size s)?"""
@@ -347,26 +378,241 @@ def blockers(pos, aim, boxes, skip=()):
     return out
 
 
-def unblock(pos, aim, boxes, skip=()):
-    """keep the camera's view clear of the place's things: swing round the aim or move in until nothing is in the way"""
+def unblock(pos, aim, boxes, skip=(), lift=False):
+    """keep the camera's view clear of the place's things: swing round the aim or move in until nothing is in the way.
+    lift (B views of places and big things): first try looking over them from higher up, and never come down while moving in"""
     if not blockers(pos, aim, boxes, skip):
         return pos, []
     d = [pos[i] - aim[i] for i in range(3)]
+    if lift:
+        for up in (1.35, 1.7, 2.1, 2.6, 3.2):
+            p2 = [pos[0], pos[1], aim[2] + d[2] * up]
+            if not blockers(p2, aim, boxes, skip):
+                return p2, []
     for k in (1.0, 0.82, 0.66):
         for deg in (0, 22, -22, 40, -40, 60, -60):
             a = math.radians(deg)
-            p2 = [aim[0] + (d[0] * math.cos(a) - d[1] * math.sin(a)) * k, aim[1] + (d[0] * math.sin(a) + d[1] * math.cos(a)) * k, aim[2] + d[2] * k]
+            p2 = [aim[0] + (d[0] * math.cos(a) - d[1] * math.sin(a)) * k, aim[1] + (d[0] * math.sin(a) + d[1] * math.cos(a)) * k, aim[2] + d[2] * (1.0 if lift else k)]
             if not blockers(p2, aim, boxes, skip):
                 return p2, []
     return pos, blockers(pos, aim, boxes, skip)
 
 
+# ----------------------------------------------------------------------------------------------- era maps (kit/maps)
+MAPS_DIR = ROOT / "kit" / "maps"
+
+
+def map_eras():
+    """{year: file}: kit/maps/world_<year>.json (BC years negative: world_bc323 -> -323)"""
+    out = {}
+    for f in MAPS_DIR.glob("world_*.json"):
+        tag = f.stem[6:]
+        try:
+            out[-int(tag[2:]) if tag.startswith("bc") else int(tag)] = f
+        except ValueError:
+            pass
+    return out
+
+
+_GEO_CACHE = {}
+
+
+def load_geojson(path):
+    if path not in _GEO_CACHE:
+        _GEO_CACHE[path] = json.loads(Path(path).read_text(encoding="utf-8"))
+    return _GEO_CACHE[path]
+
+
+def clip_ring(ring, box):
+    """Sutherland-Hodgman: a closed ring [[lon, lat]...] cut to the box (lon0, lat0, lon1, lat1)"""
+    x0, y0, x1, y1 = box
+
+    def clip(pts, inside, inter):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            if inside(b):
+                if not inside(a):
+                    out.append(inter(a, b))
+                out.append(b)
+            elif inside(a):
+                out.append(inter(a, b))
+        return out
+    ix = lambda xc: (lambda a, b: [xc, a[1] + (b[1] - a[1]) * (xc - a[0]) / ((b[0] - a[0]) or 1e-12)])
+    iy = lambda yc: (lambda a, b: [a[0] + (b[0] - a[0]) * (yc - a[1]) / ((b[1] - a[1]) or 1e-12), yc])
+    pts = [list(q[:2]) for q in ring]
+    for inside, inter in ((lambda q: q[0] >= x0, ix(x0)), (lambda q: q[0] <= x1, ix(x1)), (lambda q: q[1] >= y0, iy(y0)), (lambda q: q[1] <= y1, iy(y1))):
+        if not pts:
+            break
+        pts = clip(pts, inside, inter)
+    return pts
+
+
+def rdp(pts, eps):
+    """Douglas-Peucker on an open line"""
+    if len(pts) < 3:
+        return pts
+    (ax, ay), (bx, by) = pts[0], pts[-1]
+    dx, dy = bx - ax, by - ay
+    n = math.hypot(dx, dy)
+    dmax, idx = 0.0, 0
+    for i in range(1, len(pts) - 1):
+        px, py = pts[i]
+        d = abs(dy * px - dx * py + bx * ay - by * ax) / n if n > 1e-12 else math.hypot(px - ax, py - ay)
+        if d > dmax:
+            dmax, idx = d, i
+    if dmax > eps:
+        return rdp(pts[: idx + 1], eps)[:-1] + rdp(pts[idx:], eps)
+    return [pts[0], pts[-1]]
+
+
+def ring_area_centroid(r):
+    a = cx = cy = 0.0
+    for i in range(len(r)):
+        x0, y0 = r[i - 1]
+        x1, y1 = r[i]
+        c = x0 * y1 - x1 * y0
+        a += c
+        cx += (x0 + x1) * c
+        cy += (y0 + y1) * c
+    if abs(a) < 1e-12:
+        return 0.0, (sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r))
+    return abs(a) / 2, (cx / (3 * a), cy / (3 * a))
+
+
+def map_view(pts, w, d, margin=0.35, min_span=1.5):
+    """the area a paper of w x d metres shows around the points: their box + margin, widened to the paper's shape"""
+    lons, lats = [p["lon"] for p in pts], [p["lat"] for p in pts]
+    cx, cy = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
+    cosl = max(0.2, math.cos(math.radians(cy)))
+    sx = max(min_span, (max(lons) - min(lons)) * (1 + 2 * margin)) * cosl
+    sy = max(min_span, (max(lats) - min(lats)) * (1 + 2 * margin))
+    if sx / sy < w / d:
+        sx = sy * w / d
+    else:
+        sy = sx * d / w
+    return [round(cx - sx / cosl / 2, 3), round(cy - sy / 2, 3), round(cx + sx / cosl / 2, 3), round(cy + sy / 2, 3)]
+
+
+def cut_geo(era_file, view, regions, river_rank=7, rivers=True):
+    """the era's countries, coasts, rivers and lakes inside the view, simplified for a paper map"""
+    span = max(view[2] - view[0], view[3] - view[1])
+    eps = span / 450
+    pad = span * 0.04
+    box = [view[0] - pad, view[1] - pad, view[2] + pad, view[3] + pad]
+    inbox = lambda r: any(box[0] <= q[0] <= box[2] and box[1] <= q[1] <= box[3] for q in r) or not (max(q[0] for q in r) < box[0] or min(q[0] for q in r) > box[2] or max(q[1] for q in r) < box[1] or min(q[1] for q in r) > box[3])
+    land, names, centre = [], set(), {}
+    for f in load_geojson(era_file)["features"]:
+        g = f.get("geometry") or {}
+        polys = [g["coordinates"]] if g.get("type") == "Polygon" else g.get("coordinates", []) if g.get("type") == "MultiPolygon" else []
+        rings = []
+        for poly in polys:
+            for r in poly:
+                if len(r) < 4 or not inbox(r):
+                    continue
+                c = clip_ring(r, box)
+                if len(c) < 3:
+                    continue
+                h = len(c) // 2
+                c = rdp(c[: h + 1], eps)[:-1] + rdp(c[h:] + [c[0]], eps)
+                if len(c) >= 4:
+                    rings.append([[round(x, 3), round(y, 3)] for x, y in c])
+        if not rings:
+            continue
+        nm = (f.get("properties") or {}).get("name") or ""
+        names.add(nm)
+        land.append({"name": nm, "rings": rings})
+        a, cxy = max((ring_area_centroid(r) for r in rings), key=lambda q: q[0])
+        if a > centre.get(nm, (0, None))[0]:
+            centre[nm] = (a, cxy)
+    out = {"land": land, "rivers": [], "lakes": []}
+    if rivers:
+        for f in load_geojson(MAPS_DIR / "physical.json")["features"]:
+            pr = f.get("properties") or {}
+            g = f.get("geometry") or {}
+            if pr.get("k") == "lake":
+                for poly in ([g["coordinates"]] if g.get("type") == "Polygon" else g.get("coordinates", []) if g.get("type") == "MultiPolygon" else []):
+                    if poly and len(poly[0]) >= 4 and inbox(poly[0]):
+                        c = clip_ring(poly[0], box)
+                        if len(c) >= 3:
+                            c = rdp(c + [c[0]], eps * 0.6)
+                            if len(c) >= 4:
+                                out["lakes"].append([[round(x, 3), round(y, 3)] for x, y in c])
+                continue
+            if pr.get("k") != "river" or (pr.get("rank") or 99) > river_rank:
+                continue
+            for ln in ([g["coordinates"]] if g.get("type") == "LineString" else g.get("coordinates", []) if g.get("type") == "MultiLineString" else []):
+                cur = []
+                for q in ln:
+                    if box[0] <= q[0] <= box[2] and box[1] <= q[1] <= box[3]:
+                        cur.append(list(q[:2]))
+                    elif cur:
+                        if len(cur) > 1:
+                            out["rivers"].append(cur)
+                        cur = []
+                if len(cur) > 1:
+                    out["rivers"].append(cur)
+        out["rivers"] = [[[round(x, 3), round(y, 3)] for x, y in rdp(r, eps * 0.6)] for r in out["rivers"]]
+    return out, names, {k: v[1] for k, v in centre.items()}
+
+
+def shade_hex(c, k):
+    try:
+        c = c.lstrip("#")
+        r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+        return "#%02x%02x%02x" % tuple(max(0, min(255, round(v * k))) for v in (r, g, b))
+    except (ValueError, AttributeError):
+        return c
+
+
+FORM_POOLS = [["standard", "noodle", "chad", "dad", "brute", "bigboi", "teen"], ["lady", "teengirl"], ["kid", "teen"], ["elder", "dad", "standard"]]
+
+
+def vary_look(look, j, seed):
+    """extra number j of a crowd made from one look: another body form, a little lighter or darker clothes, no beard on most"""
+    lk = json.loads(json.dumps(look))
+    if lk.get("animal"):
+        return lk
+    pool = next((p for p in FORM_POOLS if lk.get("form", "standard") in p), None)
+    if pool:
+        lk["form"] = pool[(j * 3 + seed) % len(pool)]
+    if isinstance(lk.get("colors"), dict):
+        lk["colors"] = {k: shade_hex(v, 1 + ((j * 7 + seed) % 5 - 2) * 0.05) for k, v in lk["colors"].items()}
+    if lk.get("hat_color"):
+        lk["hat_color"] = shade_hex(lk["hat_color"], 1 + ((j * 5 + seed) % 5 - 2) * 0.06)
+    if j % 3:
+        lk.pop("beard", None)
+        lk.pop("stache", None)
+    return lk
+
+
+CROWD_AREAS = {"vertical": {"back": [-3.0, 3.4, 3.0, 7.5], "left": [-5.5, 0.4, -2.0, 6.0], "right": [2.0, 0.4, 5.5, 6.0], "wide": [-8.0, 4.0, 8.0, 14.0]},
+               "horizontal": {"back": [-5.5, 3.4, 5.5, 7.5], "left": [-8.0, 0.4, -2.6, 6.0], "right": [2.6, 0.4, 8.0, 6.0], "wide": [-12.0, 4.0, 12.0, 14.0]}}
+
+
+def crowd_points(n, area, seed):
+    """n standing points in rows inside area [x0, y0, x1, y1], every other row shifted, a little jitter"""
+    import random
+    x0, y0, x1, y1 = area
+    W_, D_ = abs(x1 - x0), abs(y1 - y0)
+    cols = max(1, round(math.sqrt(n * W_ / max(0.5, D_))))
+    rows = math.ceil(n / cols)
+    rr = random.Random(seed)
+    pts = []
+    for j in range(n):
+        r_, c_ = divmod(j, cols)
+        x = min(x0, x1) + (c_ + 0.5 + (r_ % 2) * 0.5) * W_ / (cols + 0.5) + rr.uniform(-0.22, 0.22) * W_ / cols
+        y = min(y0, y1) + (r_ + 0.5) * D_ / rows + rr.uniform(-0.25, 0.25) * D_ / rows
+        pts.append([round(x, 2), round(y, 2)])
+    return pts
+
+
 def tighter(fr):
-    return {"P": "W", "A": "W", "W": "M", "M": "C", "C": "C", "L": "M", "H": "M", "O": "O"}[fr]
+    return {"P": "W", "A": "W", "B": "P", "W": "M", "M": "C", "C": "C", "L": "M", "H": "M", "O": "O"}[fr]
 
 
 def wider(fr):
-    return {"C": "M", "M": "W", "W": "W", "L": "W", "H": "W", "O": "O", "P": "P", "A": "A"}[fr]
+    return {"C": "M", "M": "W", "W": "W", "L": "W", "H": "W", "O": "O", "P": "P", "A": "A", "B": "B"}[fr]
 
 
 # ----------------------------------------------------------------------------------------------- main compile
@@ -478,8 +724,64 @@ def compile_project(proj):
     spots = DEFAULT_SPOTS["horizontal" if fmt == "horizontal" else "vertical"]
     gaz = load_gazetteer(film_card.get("gazetteer") or {})
 
+    # ---------------- things that move or change on words (beat "things") -> anim keys and event times of the place's items
+    thing_more, thing_sounds = {}, []
+    T_KEYS = {"id", "on", "offset", "to", "seconds", "ease", "turn", "roll", "pitch", "sink", "rise", "fire", "smoke", "splash", "hide", "show"}
+    for b in good:
+        pid = b.get("_pid")
+        if not pid or not b.get("things"):
+            continue
+        ids = {it.get("id") for it in places[pid].get("items", []) if it.get("id")}
+        for k, e in enumerate(b["things"], 1):
+            w = f"{b['_where']} things[{k}]"
+            if not isinstance(e, dict) or e.get("id") not in ids:
+                probs.err(w, f"'id': '{e.get('id') if isinstance(e, dict) else e}' is not an item of place '{pid}'. Give that item an \"id\" in _film.json places.{pid}.items (ids now: {', '.join(sorted(ids)) or 'none'})")
+                continue
+            bad = sorted(set(e) - T_KEYS)
+            if bad:
+                probs.err(w, f"unknown fields {bad}. A thing entry takes: {', '.join(sorted(T_KEYS))} (playbook/04-beats.md)")
+            i = W.find(e.get("on", ""), b["_i"], b["_i1"]) if e.get("on") else None
+            if i is None:
+                probs.err(w, f"\"on\": \"{e.get('on')}\" is not inside this beat's words: \"{W.near(b['_i'], b['_i1'] - b['_i'])}\"")
+                continue
+            t = W.w[i]["s"] + float(e.get("offset", 0))
+            more = thing_more.setdefault((pid, e["id"]), {"anim": []})
+            key = {}
+            if e.get("to") is not None:
+                to = e["to"]
+                if isinstance(to, str):
+                    to = {**spots, **(places[pid].get("spots") or {})}.get(to)
+                    if to is None:
+                        probs.err(w, f"\"to\": \"{e['to']}\" - use [x, y] (metres, like an item's \"at\") or a stage spot ({', '.join(spots)})")
+                        continue
+                key["to"] = [float(to[0]), float(to[1])]
+            for src, dst in (("turn", "rot"), ("roll", "roll"), ("pitch", "pitch")):
+                if e.get(src) is not None:
+                    key[dst] = float(e[src])
+            if e.get("sink") is not None:
+                key["dz"] = -abs(float(e["sink"]))
+            if e.get("rise") is not None:
+                key["dz"] = abs(float(e["rise"]))
+            if key:
+                ease = e.get("ease", "smooth")
+                if ease not in ("linear", "in", "out", "smooth"):
+                    probs.err(w, f"ease '{ease}' unknown. Use linear (steady), in (speeds up), out (slows down, a crash) or smooth")
+                    ease = "smooth"
+                key.update(t0=round(t, 3), t1=round(t + max(0.05, float(e.get("seconds", 1.0))), 3), ease=ease)
+                more["anim"].append(key)
+            for ev in ("fire", "smoke", "splash", "hide", "show"):
+                if e.get(ev):
+                    more[ev + "_t"] = round(t, 3)
+            if e.get("splash"):
+                thing_sounds.append({"t": round(t, 3), "id": "splash", "gain": None, "dur": None, "beat": b["_n"]})
+
     def resolve_map(it, where):
-        names = list(dict.fromkeys(list(it.get("route") or []) + list(it.get("points") or [])))
+        names, seen = [], set()
+        for nm in list(it.get("route") or []) + list(it.get("points") or []):
+            key = nm.get("name") if isinstance(nm, dict) else nm
+            if key not in seen:
+                seen.add(key)
+                names.append(nm)
         pts = []
         for nm in names:
             if isinstance(nm, dict):                       # {"name", "lon", "lat"} given in the card
@@ -492,11 +794,74 @@ def compile_project(proj):
             pts.append({"name": nm, "lon": ll[0], "lat": ll[1]})
         idx = {p["name"]: i for i, p in enumerate(pts)}
         route = [idx[(r.get("name") if isinstance(r, dict) else r)] for r in (it.get("route") or []) if (r.get("name") if isinstance(r, dict) else r) in idx]
-        out = {k: v for k, v in it.items() if k not in ("route", "points")}
+        out = {k: v for k, v in it.items() if k not in ("route", "points", "era", "year", "regions", "labels", "rivers", "borders", "river_rank")}
         out.update(points=pts, route=route)
         out.setdefault("w", 3.0 if fmt == "vertical" else 4.6)
         out.setdefault("d", 4.4 if fmt == "vertical" else 2.8)
+        if (it.get("era") is not None or it.get("year") is not None) and pts:
+            ck = json.dumps([it.get(k) for k in ("era", "year", "view", "regions", "labels", "rivers", "borders", "river_rank")] + [pts, out["w"], out["d"]], ensure_ascii=False, sort_keys=True)
+            if ck not in geo_cache:
+                geo_cache[ck] = era_geo(it, pts, out["w"], out["d"], where)
+            out["geo"], out["view"] = geo_cache[ck]
         return out
+
+    def era_geo(it, pts, w, d, where):
+        eras = map_eras()
+        if not eras:
+            probs.err(where, "kit/maps has no world_<year>.json files (the era maps): restore them from git")
+            return None, None
+        era = it.get("era")
+        if era is not None:
+            try:
+                era = -int(str(era)[2:]) if str(era).lower().startswith("bc") else int(era)
+            except ValueError:
+                era = None
+            if era not in eras:
+                probs.err(where, f"\"era\": {it.get('era')} has no map. Era maps: {', '.join(str(y) if y >= 0 else 'bc' + str(-y) for y in sorted(eras))} (or give \"year\" and the nearest is used)")
+                era = min(eras, key=lambda y: abs(y - int(it.get("year") or 1900)))
+        else:
+            era = min(eras, key=lambda y: abs(y - int(it["year"])))
+        view = it.get("view") or map_view(pts, w, d)
+        if not (isinstance(view, list) and len(view) == 4):
+            probs.err(where, "\"view\" must be [west longitude, south latitude, east longitude, north latitude]")
+            view = map_view(pts, w, d)
+        regs = it.get("regions") or []
+        if isinstance(regs, dict):
+            regs = [{"name": k, "label": v} if isinstance(v, str) else {"name": k, **v} for k, v in regs.items()]
+        geo, names, centre = cut_geo(eras[era], view, regs, int(it.get("river_rank", 7)), it.get("rivers", True) is not False)
+        geo["borders"] = it.get("borders", True) is not False
+        labels = []
+        for r in regs:
+            nm = r.get("name")
+            if nm not in names:
+                probs.err(where, f"region '{nm}' is not on the {era} map inside this view. Countries here: {', '.join(sorted(n for n in names if n)) or 'none'}")
+                continue
+            if r.get("tint"):
+                for L in geo["land"]:
+                    if L["name"] == nm:
+                        L["fill"] = r["tint"]
+            if r.get("label"):
+                lon, lat = r.get("at") or centre[nm]
+                labels.append({"text": r["label"], "lon": round(lon, 3), "lat": round(lat, 3), **({"size": r["size"]} if r.get("size") else {}), **({"color": r["color"]} if r.get("color") else {})})
+        for lb in it.get("labels") or []:
+            at = lb.get("at")
+            if isinstance(at, str):
+                ll = gaz.get(gaz_key(at))
+                if ll is None:
+                    probs.err(where, f"label place '{at}' is not in the gazetteer: give \"at\": [longitude, latitude]")
+                    continue
+                at = ll
+            if not (isinstance(at, (list, tuple)) and len(at) >= 2):
+                probs.err(where, "a label needs \"text\" and \"at\": [longitude, latitude] or a gazetteer name")
+                continue
+            labels.append({"text": lb.get("text", ""), "lon": float(at[0]), "lat": float(at[1]), **{k: lb[k] for k in ("size", "color") if k in lb}})
+        geo["labels"] = labels
+        size = len(json.dumps(geo))
+        if size > 250_000:
+            probs.warn(where, f"the era map data is {size // 1000} KB: give a smaller \"view\" or \"rivers\": false")
+        return geo, view
+
+    geo_cache = {}
 
     def layout_of(pid, light=None, beat=None):
         lay = {k: v for k, v in places[pid].items() if k not in ("light", "note", "label", "ambience", "ambience_gain")}
@@ -505,6 +870,12 @@ def compile_project(proj):
         for k, it in enumerate(lay.get("items", []), 1):
             if light is not None and it.get("when") and light not in it["when"]:
                 continue                       # things with "when": [lights] appear only under those lights
+            if it.get("id") and (pid, it["id"]) in thing_more:     # moves and events the beats gave this thing
+                more = thing_more[(pid, it["id"])]
+                it = dict(it)
+                if more["anim"]:
+                    it["anim"] = list(it.get("anim") or []) + more["anim"]
+                it.update({kk: vv for kk, vv in more.items() if kk != "anim"})
             if it.get("kind") == "journey_map":
                 it = resolve_map(it, f"_film.json places.{pid}.items[{k}]")
                 if beat is not None and "t0" not in it:
@@ -526,6 +897,65 @@ def compile_project(proj):
                 probs.err(f"_film.json places.{pid}.items[{k}]", f"\"when\" names unknown lights {bad}. Use light names: {', '.join(LIGHTS)}")
     geo = run_anchors(work, [(pid, pid) for pid in places], probs) if places else {}
     (work / "geo.json").write_text(json.dumps(geo, ensure_ascii=False), encoding="utf-8")
+
+    # ---------------- extras: a crowd made from one look (beat "extras"); never counted as the clause's people
+    xtra_ids = set()
+    X_KEYS = {"like", "look", "height", "n", "area", "pose", "face", "view", "dir", "facing", "label"}
+    for b in good:
+        for k, x in enumerate(b.get("extras") or [], 1):
+            w = f"{b['_where']} extras[{k}]"
+            if not isinstance(x, dict):
+                probs.err(w, "an extras entry is an object: {\"like\": \"<cast id>\", \"n\": 12, \"area\": \"back\", \"pose\": \"m:cheer\"}")
+                continue
+            bad = sorted(set(x) - X_KEYS)
+            if bad:
+                probs.err(w, f"unknown fields {bad}. An extras entry takes: {', '.join(sorted(X_KEYS))}")
+            if x.get("like"):
+                if x["like"] not in cast:
+                    probs.err(w, f"\"like\": '{x['like']}' is not in _film.json cast (have: {', '.join(c for c in cast if c not in xtra_ids)})")
+                    continue
+                base = cast[x["like"]]
+                look0, stem, h0, lab = base.get("look"), f"x_{x['like']}", float(base.get("height", 1.7)), base.get("label", x["like"])
+            elif isinstance(x.get("look"), dict):
+                look0, stem, h0, lab = x["look"], f"x_b{b['_n']}_{k}", float(x.get("height", 1.7)), x.get("label", "extra")
+            else:
+                probs.err(w, "needs \"like\": \"<cast id>\" (copy that person's look) or a \"look\" object")
+                continue
+            if not isinstance(look0, dict):
+                probs.err(w, "\"like\" must name a cast member described by a look object (not a ready character sheet)")
+                continue
+            n = max(1, min(40, int(x.get("n", 8))))
+            area = x.get("area", "back")
+            if isinstance(area, str):
+                if area not in CROWD_AREAS[fmt]:
+                    probs.err(w, f"area '{area}' unknown: {', '.join(CROWD_AREAS[fmt])} or [x0, y0, x1, y1]")
+                    area = "back"
+                area = CROWD_AREAS[fmt][area]
+            is_animal = bool(look0.get("animal"))
+            pose = str(x.get("pose", "stand"))
+            seed = b["_n"] * 31 + k
+            bc = b.get("cast")
+            if not isinstance(bc, dict):
+                bc = b["cast"] = {}
+            for j, (px, py) in enumerate(crowd_points(n, area, seed)):
+                cid = f"{stem}_{j + 1}"
+                if cid not in cast:
+                    cast[cid] = {"label": f"{lab} {j + 1}", "height": round(h0 * (0.95 + 0.08 * ((j * 37 + seed) % 10) / 10), 2) if not is_animal else h0, "look": vary_look(look0, j, seed)}
+                xtra_ids.add(cid)
+                pj = pose
+                if pj.startswith("m:") and "@" not in pj:               # the same motion, each extra at another moment of it
+                    head, _, plus = pj.partition("+")
+                    pj = f"{head}@{(j * 0.37) % 0.9:.2f}" + (f"+{plus}" if plus else "")
+                st = {"spot": [px, py], "pose": pj, "face": x.get("face", "standard")}
+                if x.get("view"):
+                    st["view"] = x["view"]
+                if x.get("facing"):
+                    st["facing"] = x["facing"]
+                elif x.get("dir") == "mix":
+                    st["dir"] = 1 if (j * 7 + seed) % 2 else -1
+                elif x.get("dir") is not None:
+                    st["dir"] = x["dir"]
+                bc[cid] = st
 
     # ---------------- cast
     (work / "cast" / "sheets").mkdir(parents=True, exist_ok=True)
@@ -559,13 +989,53 @@ def compile_project(proj):
         probs.err(where, f"spot '{spot}' unknown in place '{pid}'. Use a stage spot (center, left, right, back, back_left, back_right, front_left, front_right, far), an item anchor of the place ({', '.join(sorted(k for k in A if not k.startswith('spot_'))[:25])}) or [x, y].")
         return [0.0, 0.6, 0.0]
 
+    def items_by_name(pid):
+        out, counts = {}, {}
+        for it in places[pid].get("items", []):
+            kd = it.get("kind")
+            if kd == "scatter" or it.get("scenery"):
+                continue
+            counts[kd] = counts.get(kd, 0) + 1
+            out[it.get("id") or (kd if counts[kd] == 1 else f"{kd}_{counts[kd]}")] = it
+        return out
+
+    def check_inside(cid, p, pose, pid, w):
+        """a person's spot must not be inside a desk, a counter, a chair ... (the thing would slice the flat card)"""
+        if cid in animals:
+            return
+        for name, bx in geo.get(pid, {}).get("boxes", {}).items():
+            kd = bx.get("kind")
+            if kd not in SOLID_KINDS and kd not in SEAT_KINDS and kd not in BIG_KINDS:
+                continue
+            c, sz = solid(bx)
+            m = 0.1 if kd in BIG_KINDS else 0.2
+            if sz[2] < 0.3 or abs(p[0] - c[0]) > sz[0] / 2 + m or abs(p[1] - c[1]) > sz[1] / 2 + m:
+                continue
+            if kd in SEAT_KINDS and seated(pose):
+                continue
+            front, back = [round(c[0], 2), round(c[1] - sz[1] / 2 - 0.45, 2)], [round(c[0], 2), round(c[1] + sz[1] / 2 + 0.45, 2)]
+            use = f"\"spot\": \"{name}\" (in front of it)" + (f" or \"{name}_behind\" (behind it, seen over it)" if kd in BEHIND_KINDS else "") + \
+                  (f"; to SIT on it: \"spot\": \"{name}_sit\" with \"pose\": \"sit_chair\"" if kd in SIT_KINDS else "")
+            msg = (f"'{cid}' stands INSIDE '{name}' ({kd}) at [{p[0]:.2f}, {p[1]:.2f}]: a person is a flat card, so the {kd} will cut through "
+                   f"the body or the face on screen. Use {use}, or [x, y] in front {front} / behind {back}. See playbook/10-mistakes.md #1.")
+            if kd in BIG_KINDS:
+                probs.warn(w, msg)
+            else:
+                probs.err(w, msg)
+            return
+
+    def too_close(a, pa, b, pb):
+        ra = ANIMAL_R.get((cast[a].get("look") or {}).get("animal"), 0.28) if isinstance(cast[a].get("look"), dict) else 0.28
+        rb = ANIMAL_R.get((cast[b].get("look") or {}).get("animal"), 0.28) if isinstance(cast[b].get("look"), dict) else 0.28
+        return math.dist(pa[:2], pb[:2]) < ra + rb
+
     acts, cur = [], {}          # cur[who] = {"pos", "visible", "place"}
     animals = {cid for cid, c in cast.items() if isinstance(c.get("look"), dict) and c["look"].get("animal")}
     first_beat_cast = set((good[0].get("cast") or {}).keys()) if good else set()
     for cid in cast:
         cur[cid] = {"pos": None, "visible": False, "place": None}
     beat_rows = []
-    sound = []
+    sound = list(thing_sounds)
     for b in good:
         if not b.get("_place"):
             continue
@@ -576,8 +1046,9 @@ def compile_project(proj):
         if not isinstance(bc, dict):
             probs.err(b["_where"], "\"cast\" must be an object: {\"<cast id>\": {\"spot\": ..., \"pose\": ..., \"face\": ...}}")
             bc = {}
-        if len(bc) > 5:
-            probs.warn(b["_where"], f"{len(bc)} people on stage: more than 5 crowds the frame. Keep the ones the clause is about.")
+        named = [c for c in bc if c not in xtra_ids]
+        if len(named) > 5:
+            probs.warn(b["_where"], f"{len(named)} people on stage: more than 5 crowds the frame. Keep the ones the clause is about (a crowd is \"extras\").")
         pos_now = {}
         for cid, st in bc.items():
             w = f"{b['_where']} cast.{cid}"
@@ -589,6 +1060,8 @@ def compile_project(proj):
             if st.get("nudge"):
                 p = [p[0] + float(st["nudge"][0]), p[1] + float(st["nudge"][1]), 0.0]
             pos_now[cid] = p
+            if cid not in xtra_ids:
+                check_inside(cid, p, st.get("pose", "stand"), pid, w)
             view = st.get("view", "front")
             if view not in VIEWS:
                 probs.err(w, f"view '{view}' unknown. Use one of: {', '.join(VIEWS)}")
@@ -624,6 +1097,13 @@ def compile_project(proj):
                     acts.append({"who": cid, "at": max(0, cut - 2), "pos": rnd3(p), "move_s": 1.0 / FPS, "linear": True})
                 acts.append(dict(state, at=cut))
             c.update(pos=p, visible=True, place=b["_place"], pose=pose, face=face, view=view)
+        b["_poses"] = {cid: (bc[cid] or {}).get("pose", "stand") for cid in bc if cid in cast}
+        named_here = [c for c in pos_now if c not in xtra_ids]
+        for i1 in range(len(named_here)):
+            for i2 in range(i1 + 1, len(named_here)):
+                a1, a2 = named_here[i1], named_here[i2]
+                if too_close(a1, pos_now[a1], a2, pos_now[a2]) and "m:horse" not in str(b["_poses"].get(a1, "")) + str(b["_poses"].get(a2, "")):
+                    probs.warn(b["_where"], f"'{a1}' and '{a2}' stand on the same spot ({math.dist(pos_now[a1][:2], pos_now[a2][:2]):.2f} m apart): the two flat cards cover each other. Give them different spots (people 0.6 m apart, a person and a buffalo/horse 1.6 m). See playbook/10-mistakes.md #4.")
         for cid, c in cur.items():           # everyone else leaves the picture at the cut
             if cid not in bc and c["visible"]:
                 acts.append({"who": cid, "at": cut, "visible": False})
@@ -663,6 +1143,10 @@ def compile_project(proj):
             if a.get("to") is not None:
                 p2 = spot_xy(pid, a["to"], w)
                 p_from = pos_now.get(who, cur[who]["pos"]) or p2
+                check_inside(who, p2, act.get("pose", cur[who].get("pose", "stand")), pid, w)
+                for other, po in pos_now.items():
+                    if other != who and other not in xtra_ids and too_close(who, p2, other, po):
+                        probs.warn(w, f"'{who}' walks to where '{other}' stands ({math.dist(p2[:2], po[:2]):.2f} m apart): they will overlap. Walk to another spot. See playbook/10-mistakes.md #4.")
                 act["pos"] = rnd3(p2)
                 act["move_s"] = float(a.get("seconds", 0.8))
                 wk = a.get("walk", True)
@@ -691,6 +1175,43 @@ def compile_project(proj):
             acts.append(act)
         b["_pos"] = pos_now
         beat_rows.append(b)
+
+    FACE_BLOCK = SOLID_KINDS | SEAT_KINDS | BIG_KINDS
+
+    def face_clear(pos, subjects, b, BX, pid, w):
+        """the lens must see every subject's face: raise the camera a little if a desk, a counter or a chair is in the way, else warn"""
+        names = items_by_name(pid)
+        for sname in subjects:
+            pp = b["_pos"].get(sname)
+            if pp is None or sname in animals:
+                continue
+            pose = b.get("_poses", {}).get(sname, "stand")
+            face = [pp[0], pp[1], film_cast[sname]["height"] * (0.55 if seated(pose) else 0.86)]
+            mine = {n for n, bx in BX.items() if bx.get("kind") in SEAT_KINDS and abs(pp[0] - solid(bx)[0][0]) <= solid(bx)[1][0] / 2 + 0.2 and abs(pp[1] - solid(bx)[0][1]) <= solid(bx)[1][1] / 2 + 0.2}
+            for n in mine:                    # the seat they sit on: its back must be away from the lens
+                it = names.get(n) or {}
+                if it.get("kind") in ("chair", "throne"):
+                    r = math.radians(float(it.get("rot", 0)))
+                    back = (-math.sin(r), math.cos(r))
+                    cd = (pos[0] - pp[0], pos[1] - pp[1])
+                    if (back[0] * cd[0] + back[1] * cd[1]) / (math.hypot(*cd) or 1) > 0.3:
+                        probs.warn(w, f"the back of '{n}' is between the camera and '{sname}': it covers the body. Turn the {it.get('kind')} (\"rot\": 0 = its back away from the camera) or film from the other side. See playbook/10-mistakes.md #2.")
+
+            def hits(p0):
+                d = math.dist(p0, face) or 1
+                q = [face[i] + (p0[i] - face[i]) * min(0.95, 0.15 / d) for i in range(3)]
+                return [n for n, bx in BX.items() if n not in subjects and n not in mine and bx.get("kind") in FACE_BLOCK and solid(bx)[1][2] >= 0.3 and seg_hits_box(p0, q, solid(bx)[0], [solid(bx)[1][0], solid(bx)[1][1], solid(bx)[1][2] + 0.24], pad=0.02)]
+            hit = hits(pos)
+            if not hit:
+                continue
+            for up in (0.35, 0.7, 1.1):
+                p2 = [pos[0], pos[1], pos[2] + up]
+                if not hits(p2):
+                    pos = p2
+                    break
+            else:
+                probs.warn(w, f"'{', '.join(hit)}' stands between the camera and {sname}'s face (on screen it cuts across the face). Move {sname} to \"<thing>_behind\" / in front of it, or use another side or a higher framing (M instead of W/L). See playbook/10-mistakes.md #3.")
+        return pos
 
     # ---------------- camera: one take per beat (a cut), shots inside it are stations
     takes, used_combo = [], {}
@@ -727,10 +1248,13 @@ def compile_project(proj):
             else:
                 land = t0 + (t1 - t0) * si / n_sh
             land = min(max(land, t0), max(t0, t1 - 0.25))
+            if si and land <= prev_land + 0.3:      # shots land in the order they are written
+                probs.warn(w, f"lands at {land:.2f} s, not after the shot before it ({prev_land:.2f} s). Shots must land in order: give the earlier shot an earlier \"on\" or this one a later \"on\".")
+                land = min(prev_land + 0.4, max(t0, t1 - 0.25))
             # side
             side = sh.get("side", "auto")
             if side == "auto":
-                side_deg = 14 * side_flip
+                side_deg = (55 if fr == "B" else 14) * side_flip
                 side_flip *= -1
             else:
                 side_deg = {"front": 0, "left": -28, "right": 28, "far_left": -55, "far_right": 55}.get(side)
@@ -753,11 +1277,15 @@ def compile_project(proj):
                     heights.append(film_cast[s]["height"])
                 cx = sum(p[0] for p in pts) / len(pts)
                 cy = sum(p[1] for p in pts) / len(pts)
-                spread = (max(p[0] for p in pts) - min(p[0] for p in pts)) if len(pts) > 1 else 0.0
+                ext = [ANIMAL_R.get(cast[x]["look"].get("animal"), 0) if isinstance(cast[x].get("look"), dict) else 0 for x in subjects]   # an animal is long: keep all of it in frame
+                spread = (max(p[0] + e for p, e in zip(pts, ext)) - min(p[0] - e for p, e in zip(pts, ext))) if len(pts) > 1 else 0.0
                 if fr in ("O", "P", "A"):
-                    probs.err(w, f"frame '{fr}' is for things and places; for people use W, M, C, L or H")
+                    probs.err(w, f"frame '{fr}' is for things and places; for people use W, M, C, L, H or B")
                     fr = "W"
-                pos, aim, lens = cam.person(fr, cx, cy, max(heights), side_deg, spread)
+                if fr == "B":
+                    pos, aim, lens = cam.battle([cx, cy, 1.0], spread + 6, side_deg)
+                else:
+                    pos, aim, lens = cam.person(fr, cx, cy, max(heights), side_deg, spread)
                 target_kind = "person"
             else:
                 sname = subjects[0]
@@ -768,9 +1296,12 @@ def compile_project(proj):
                         size = max(max(x["s"][0], x["s"][1]) for x in big)
                     else:
                         c, size = [0, 3.5, 1.4], 6
-                    if fr not in ("P", "A"):
+                    if fr not in ("P", "A", "B"):
                         fr = "P"
-                    pos, aim, lens = cam.place(c, min(size, 14), side_deg, high=(fr == "A"))
+                    if fr == "B":
+                        pos, aim, lens = cam.battle(c, min(size, 20), side_deg)
+                    else:
+                        pos, aim, lens = cam.place(c, min(size, 14), side_deg, high=(fr == "A"))
                     target_kind = "place"
                 elif sname in BX or sname in A:
                     bx = BX.get(sname)
@@ -791,6 +1322,8 @@ def compile_project(proj):
                         pos, aim, lens = cam.thing(c, s, side_deg)
                     elif fr in ("P", "A"):
                         pos, aim, lens = cam.place(c, max(s[0], s[1], s[2]), side_deg, high=(fr == "A"))
+                    elif fr == "B":
+                        pos, aim, lens = cam.battle(c, max(s[0], s[1], s[2]), side_deg)
                     else:
                         # framing a thing like a person-sized subject: W/M/C around its centre
                         hh = max(1.0, min(4.0, s[2] * 1.2))
@@ -806,14 +1339,20 @@ def compile_project(proj):
             if sh.get("height") is not None:      # lift / lower the camera (metres) for a stronger angle
                 pos[2] = max(0.12, pos[2] + float(sh["height"]))
             own = set(subjects)                    # never let the place's things block the view of the subject
-            pos, still = unblock(pos, aim, BX, skip=own)
+            low = set()
+            if target_kind == "person":    # a desk or a counter that only hides the legs is fine (an officer behind his desk): the face check below decides
+                fz = min(film_cast[x]["height"] * (0.55 if seated(b.get("_poses", {}).get(x, "stand")) else 0.86) for x in subjects)
+                low = {n for n, bx in BX.items() if bx.get("kind") in SOLID_KINDS | SEAT_KINDS and solid(bx)[0][2] + solid(bx)[1][2] / 2 < fz - 0.1}
+            pos, still = unblock(pos, aim, BX, skip=own | low, lift=fr == "B" and target_kind in ("place", "thing"))
             if still:
                 probs.warn(w, f"the camera looks through {', '.join(still)} and no clear angle was found. Move that thing in _film.json, frame tighter, or pick another side.")
+            if target_kind == "person":
+                pos = face_clear(pos, subjects, b, BX, pid, w)
             combo = (pid, fr, tuple(subjects), mv)
             if n and combo == used_combo.get("last") and not b.get("revisit"):
                 probs.warn(w, f"same place, framing, subject and move as the beat before ({fr} of {', '.join(map(str, subjects))}). Change the framing/side/move, or set \"revisit\": true if the repeat is on purpose.")
             used_combo["last"] = combo
-            st_land = {"at": {"s": round(land, 3)}, "pos": rnd3(pos), "aim": rnd3(aim), "lens": round(lens, 1), "framing": "W" if fr in ("L", "H") else ("P" if fr == "A" else fr),
+            st_land = {"at": {"s": round(land, 3)}, "pos": rnd3(pos), "aim": rnd3(aim), "lens": round(lens, 1), "framing": "W" if fr in ("L", "H") else ("P" if fr in ("A", "B") else fr),
                        "subject": subjects[0] if target_kind == "person" else None, "shows": [s for s in subjects if s != "place"], "hold": 0.6}
             if not st_land["subject"]:
                 st_land.pop("subject")

@@ -2,47 +2,398 @@
 import { buildStage } from './_story_kit.js';
 export const layout = {
  "type": "outdoor",
- "ground": "mud",
- "backdrop": "hills",
+ "ground": "grass",
+ "backdrop": "none",
+ "far": [
+  "karst",
+  "treeline"
+ ],
+ "haze": 0.5,
  "items": [
   {
    "kind": "river",
    "at": [
-    0,
-    7
+    9,
+    40
    ],
-   "len": 40,
-   "w": 7
+   "rot": 90,
+   "len": 150,
+   "w": 12
   },
   {
    "kind": "coc_bach_dang",
    "id": "coc",
    "at": [
-    0,
-    6.5
+    9,
+    16
    ],
-   "n": 26,
-   "w": 16
+   "w": 11.6,
+   "n": 33,
+   "rows": 3,
+   "anim": [
+    {
+     "dz": 0.55,
+     "t0": 11.235,
+     "t1": 12.235,
+     "ease": "smooth"
+    }
+   ]
   },
   {
-   "kind": "boat",
-   "id": "thuyen",
+   "kind": "junk",
+   "id": "j1",
    "at": [
-    -2.5,
-    7.5
+    6.6,
+    70
    ],
-   "rot": 15,
-   "len": 5,
-   "roof": true
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#a87a52",
+   "anim": [
+    {
+     "to": [
+      6.6,
+      22.6
+     ],
+     "t0": 4.1,
+     "t1": 10.2,
+     "ease": "linear"
+    },
+    {
+     "roll": 14.0,
+     "pitch": -6.0,
+     "dz": -0.2,
+     "t0": 10.203,
+     "t1": 10.553,
+     "ease": "out"
+    },
+    {
+     "roll": 22.0,
+     "pitch": -8.0,
+     "dz": -0.45,
+     "t0": 11.235,
+     "t1": 12.235,
+     "ease": "smooth"
+    }
+   ],
+   "splash_t": 10.203,
+   "fire_t": 14.07
   },
   {
-   "kind": "boat",
+   "kind": "junk",
+   "id": "j2",
    "at": [
-    3,
-    8.2
+    11.6,
+    76
    ],
-   "rot": -20,
-   "len": 4.5
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#9a6e4c",
+   "anim": [
+    {
+     "to": [
+      11.6,
+      23.4
+     ],
+     "t0": 4.1,
+     "t1": 10.2,
+     "ease": "linear"
+    },
+    {
+     "roll": -12.0,
+     "pitch": -5.0,
+     "dz": -0.2,
+     "t0": 10.203,
+     "t1": 10.553,
+     "ease": "out"
+    },
+    {
+     "roll": -19.0,
+     "pitch": -7.0,
+     "dz": -0.4,
+     "t0": 11.235,
+     "t1": 12.235,
+     "ease": "smooth"
+    }
+   ],
+   "splash_t": 10.203,
+   "fire_t": 14.743
+  },
+  {
+   "kind": "junk",
+   "id": "j3",
+   "at": [
+    9.0,
+    92
+   ],
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#b48a5e",
+   "anim": [
+    {
+     "to": [
+      9.0,
+      30.5
+     ],
+     "t0": 4.1,
+     "t1": 10.9,
+     "ease": "linear"
+    },
+    {
+     "roll": 7.0,
+     "pitch": -3.0,
+     "t0": 10.547,
+     "t1": 10.947,
+     "ease": "out"
+    }
+   ],
+   "fire_t": 15.175
+  },
+  {
+   "kind": "junk",
+   "id": "j4",
+   "at": [
+    6.4,
+    105
+   ],
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#a87a52",
+   "anim": [
+    {
+     "to": [
+      6.4,
+      38.0
+     ],
+     "t0": 4.1,
+     "t1": 11.4,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "kind": "junk",
+   "id": "j5",
+   "at": [
+    12.2,
+    115
+   ],
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#9a6e4c",
+   "anim": [
+    {
+     "to": [
+      12.2,
+      42.0
+     ],
+     "t0": 4.1,
+     "t1": 11.6,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "kind": "junk",
+   "id": "j6",
+   "at": [
+    9.2,
+    130
+   ],
+   "rot": -90,
+   "bob": 0.06,
+   "sail": "#b48a5e",
+   "anim": [
+    {
+     "to": [
+      9.2,
+      50.0
+     ],
+     "t0": 4.1,
+     "t1": 11.7,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "kind": "scatter",
+   "what": "reeds",
+   "line": [
+    [
+     2.5,
+     -8
+    ],
+    [
+     2.5,
+     60
+    ]
+   ],
+   "gap": 1.3,
+   "jitter": 0.45,
+   "seed": 1
+  },
+  {
+   "kind": "scatter",
+   "what": "reeds",
+   "line": [
+    [
+     15.5,
+     -8
+    ],
+    [
+     15.5,
+     70
+    ]
+   ],
+   "gap": 1.3,
+   "jitter": 0.45,
+   "seed": 2
+  },
+  {
+   "kind": "scatter",
+   "what": "mangrove",
+   "line": [
+    [
+     17.6,
+     -4
+    ],
+    [
+     17.6,
+     80
+    ]
+   ],
+   "gap": 3.2,
+   "jitter": 0.9,
+   "scale": [
+    0.8,
+    1.35
+   ],
+   "seed": 3
+  },
+  {
+   "kind": "scatter",
+   "what": "mangrove",
+   "line": [
+    [
+     0.6,
+     9
+    ],
+    [
+     0.6,
+     70
+    ]
+   ],
+   "gap": 4.2,
+   "jitter": 1.0,
+   "scale": [
+    0.8,
+    1.3
+   ],
+   "seed": 4
+  },
+  {
+   "kind": "scatter",
+   "what": "tree",
+   "area": [
+    -34,
+    5,
+    -3,
+    60
+   ],
+   "n": 34,
+   "min_gap": 3.2,
+   "scale": [
+    1.0,
+    1.8
+   ],
+   "seed": 5
+  },
+  {
+   "kind": "scatter",
+   "what": "tree",
+   "area": [
+    19,
+    -6,
+    50,
+    80
+   ],
+   "n": 40,
+   "min_gap": 3.2,
+   "scale": [
+    1.0,
+    1.8
+   ],
+   "seed": 6
+  },
+  {
+   "kind": "scatter",
+   "what": "bamboo",
+   "area": [
+    -26,
+    -6,
+    -5,
+    30
+   ],
+   "n": 9,
+   "min_gap": 4,
+   "seed": 7
+  },
+  {
+   "kind": "scatter",
+   "what": "palm",
+   "area": [
+    -32,
+    12,
+    -8,
+    60
+   ],
+   "n": 10,
+   "min_gap": 5,
+   "hs": [
+    6,
+    9
+   ],
+   "seed": 8
+  },
+  {
+   "kind": "scatter",
+   "what": "rock",
+   "area": [
+    -12,
+    -4,
+    2.2,
+    14
+   ],
+   "n": 9,
+   "min_gap": 2,
+   "scale": [
+    0.4,
+    0.9
+   ],
+   "seed": 9
+  },
+  {
+   "kind": "scatter",
+   "what": "flagpole",
+   "line": [
+    [
+     -1.5,
+     9
+    ],
+    [
+     -1.5,
+     41
+    ]
+   ],
+   "gap": 8,
+   "jitter": 0.8,
+   "colors": [
+    [
+     "#c23d33",
+     "#e8b830"
+    ]
+   ],
+   "seed": 10
   },
   {
    "kind": "flagpole",
@@ -56,17 +407,62 @@ export const layout = {
    ]
   },
   {
-   "kind": "bamboo",
-   "at": [
-    4.2,
-    2.8
-   ]
-  },
-  {
    "kind": "rock",
    "at": [
     -4.5,
     1.2
+   ]
+  },
+  {
+   "kind": "troops",
+   "id": "quan_trai",
+   "at": [
+    -2.2,
+    21
+   ],
+   "area": [
+    -3.8,
+    -9,
+    3.8,
+    9
+   ],
+   "n": 34,
+   "anim": [
+    {
+     "to": [
+      -0.6,
+      21.0
+     ],
+     "t0": 14.07,
+     "t1": 15.57,
+     "ease": "smooth"
+    }
+   ]
+  },
+  {
+   "kind": "troops",
+   "id": "quan_phai",
+   "at": [
+    17.6,
+    23
+   ],
+   "area": [
+    -1.4,
+    -11,
+    1.4,
+    11
+   ],
+   "n": 26,
+   "anim": [
+    {
+     "to": [
+      16.6,
+      23.0
+     ],
+     "t0": 14.07,
+     "t1": 15.57,
+     "ease": "smooth"
+    }
    ]
   }
  ],

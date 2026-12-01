@@ -7,7 +7,11 @@
 - **No true cross-dissolve** between beats: drawn transitions (`dip`, `iris`, `wipe`, `flash`, `steam`, `wheel`) cover the cut instead.
 - **People are flat cards** that turn to the camera (by design of the style); `view` picks front / 3/4 / side / back drawings.
 - **Lip-sync** only on `acts[].say` words; otherwise mouths stay still while the narrator talks (as in the reference style).
-- **Maps** are parchment maps (graticule, pins, route), not real coastlines.
+- **Maps**: era maps exist for 25 years (323 BC - 2010); pick the nearest (`"era"`), borders between those years are approximate.
+- **Set dressing** (`scatter`) hides per frame when it would cover the lens: during a long camera glide a tree may vanish as the
+  camera passes it (intended; story items never hide).
+- **Item boxes are axis-aligned**: the mistake guards and camera checks see a rotated long thing as a bigger box.
+- **`troops`** are still cut-outs (no motion); near the camera use `extras`.
 - **Held props** are the 17 drawn objects (`box`, `lantern`, `scroll`, `sword` ...); a held board game is shown as `box`.
 - **Catalog item pictures**: far items in `items_*.jpg` stand past the ground disc (pale floor); cosmetic only.
 
@@ -24,6 +28,9 @@
     inserts and reveals, pop on face changes, footsteps, impacts on kicks, card sfx), cap density ~12-25/min; add a code-composed
     melody (reuse music.py/instruments.py) with `"music": false` to turn it off; mix to their levels; measure against Rick.
 - [ ] Blind test: rebuild "Một bàn cờ đánh lừa cả trại tù" from the user's voice/SRT with a fresh agent, compare with the reference reel.
-- [ ] Animals and a crowd helper (N people in a row from one look).
+- [x] Animals and a crowd helper - done 2026-12-01 (`extras`, `troops`).
+- [x] Dense places, moving things, era maps, mistake guards - done 2026-12-01 (`docs/BRIEF.md`).
+- [ ] Night battles lit by fire (fire_fx light is there; tune `night`/`moonlight` + flames for a readable night battle).
+- [ ] More boats and ships by era: Mongol-Yuan war junk variant, European galley/carrack, WW1/WW2 landing craft.
 - [ ] Optional dissolve between beats of the same place (`"cut": false`).
-- [ ] More place recipes as stories need them (Vietnamese palace, Đông Dương street, naval battle).
+- [ ] More place recipes as stories need them (Vietnamese palace, Đông Dương street, sea battle on open water).

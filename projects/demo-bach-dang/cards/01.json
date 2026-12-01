@@ -1,23 +1,363 @@
 [
- {"at": "Năm 938, quân Nam", "idea": "a parchment map: the enemy fleet sails from Guangzhou into the Bach Dang river", "place": "bando", "cast": {},
-  "shots": [{"frame": "A", "of": "map", "move": "crane_down"}]},
- {"at": "Ngô Quyền cho quân", "idea": "Ngo Quyen points at the river, soldiers hammer stakes", "place": "song", "transition": "dip",
-  "cast": {"ngoquyen": {"spot": "left", "view": "34", "dir": 1, "pose": "point_out", "face": "k:proud"},
-           "linh1": {"spot": "back_right", "pose": "m:hammer", "face": "k:concentrate"}},
-  "acts": [{"on": "đóng cọc", "who": "linh1", "face": "k:strain"}],
-  "sfx": [{"on": "đóng cọc", "name": "hammer"}],
-  "shots": [{"frame": "M", "of": ["ngoquyen", "linh1"], "side": "left"}, {"on": "lòng sông", "frame": "P", "of": "coc", "move": "push_in"}]},
- {"at": "Thuyền giặc tràn vào,", "idea": "the enemy boats run onto the stakes, a crash", "place": "song", "light": "night", "music": "build",
-  "cast": {}, "kick": "mắc kẹt",
-  "sfx": [{"on": "mắc kẹt", "name": "crack"}],
-  "shots": [{"frame": "P", "of": "thuyen", "move": "track_right"}]},
- {"at": "Quân ta từ hai", "idea": "the Dai Viet soldiers cheer on the bank", "place": "song", "music": "payoff",
-  "cast": {"linh1": {"spot": "left", "pose": "m:cheer", "face": "k:excited"}, "linh2": {"spot": "right", "pose": "m:cheer", "face": "k:happy"},
-           "ngoquyen": {"spot": "back", "pose": "hands_hips", "face": "k:proud"}},
-  "sfx": [{"on": "đại thắng", "name": "cheer"}],
-  "shots": [{"frame": "W", "of": ["linh1", "linh2"], "move": "pull_out"}]},
- {"at": "Làng quê bên sông", "idea": "a farmer walks his buffalo past the banyan, peace again", "place": "lang", "transition": "iris",
-  "cast": {"nongdan": {"spot": "left", "view": "34", "dir": 1, "pose": "stand", "face": "k:happy"}, "trau": {"spot": "center", "pose": "eat"}},
-  "acts": [{"on": "bình yên", "who": "nongdan", "to": "center", "walk": "B"}],
-  "shots": [{"frame": "W", "of": ["nongdan", "trau"], "side": "right", "move": "crane_down"}]}
+ {
+  "at": "Năm 938, quân Nam",
+  "idea": "a parchment map of the era: the Nam Han fleet sails from Guangzhou along the coast into the Bach Dang river",
+  "place": "bando",
+  "cast": {},
+  "shots": [
+   {
+    "frame": "A",
+    "of": "map",
+    "move": "crane_down"
+   }
+  ]
+ },
+ {
+  "at": "Ngô Quyền cho quân",
+  "idea": "Ngo Quyen points at the river; his men hammer iron-tipped stakes along the bank; far off, the enemy junks are already coming",
+  "place": "song",
+  "transition": "dip",
+  "cast": {
+   "ngoquyen": {
+    "spot": "left",
+    "view": "34",
+    "dir": 1,
+    "pose": "point_out",
+    "face": "k:proud"
+   },
+   "linh1": {
+    "spot": "back_right",
+    "pose": "m:hammer",
+    "face": "k:concentrate"
+   }
+  },
+  "extras": [
+   {
+    "like": "linh1",
+    "n": 6,
+    "area": [
+     1.6,
+     5,
+     2.6,
+     15
+    ],
+    "pose": "m:hammer",
+    "face": "k:concentrate",
+    "dir": 1,
+    "view": "34"
+   }
+  ],
+  "acts": [
+   {
+    "on": "đóng cọc",
+    "who": "linh1",
+    "face": "k:strain"
+   }
+  ],
+  "things": [
+   {
+    "id": "j1",
+    "on": "Ngô Quyền",
+    "to": [
+     6.6,
+     22.6
+    ],
+    "seconds": 6.1,
+    "ease": "linear"
+   },
+   {
+    "id": "j2",
+    "on": "Ngô Quyền",
+    "to": [
+     11.6,
+     23.4
+    ],
+    "seconds": 6.1,
+    "ease": "linear"
+   },
+   {
+    "id": "j3",
+    "on": "Ngô Quyền",
+    "to": [
+     9.0,
+     30.5
+    ],
+    "seconds": 6.8,
+    "ease": "linear"
+   },
+   {
+    "id": "j4",
+    "on": "Ngô Quyền",
+    "to": [
+     6.4,
+     38.0
+    ],
+    "seconds": 7.3,
+    "ease": "linear"
+   },
+   {
+    "id": "j5",
+    "on": "Ngô Quyền",
+    "to": [
+     12.2,
+     42.0
+    ],
+    "seconds": 7.5,
+    "ease": "linear"
+   },
+   {
+    "id": "j6",
+    "on": "Ngô Quyền",
+    "to": [
+     9.2,
+     50.0
+    ],
+    "seconds": 7.6,
+    "ease": "linear"
+   }
+  ],
+  "sfx": [
+   {
+    "on": "đóng cọc",
+    "name": "hammer"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "M",
+    "of": [
+     "ngoquyen",
+     "linh1"
+    ],
+    "side": "left"
+   },
+   {
+    "on": "lòng sông",
+    "frame": "B",
+    "of": "coc",
+    "side": "far_left",
+    "move": "push_in"
+   }
+  ]
+ },
+ {
+  "at": "Thuyền giặc tràn vào,",
+  "idea": "the enemy junks pour in and run onto the stakes; the tide falls, the stakes rise out of the water and the junks stick, tilting",
+  "place": "song",
+  "music": "build",
+  "cast": {},
+  "kick": "mắc kẹt",
+  "things": [
+   {
+    "id": "j1",
+    "on": "mắc kẹt",
+    "roll": 14,
+    "pitch": -6,
+    "sink": 0.2,
+    "seconds": 0.35,
+    "ease": "out",
+    "splash": true
+   },
+   {
+    "id": "j2",
+    "on": "mắc kẹt",
+    "roll": -12,
+    "pitch": -5,
+    "sink": 0.2,
+    "seconds": 0.35,
+    "ease": "out",
+    "splash": true
+   },
+   {
+    "id": "j3",
+    "on": "kẹt",
+    "roll": 7,
+    "pitch": -3,
+    "seconds": 0.4,
+    "ease": "out"
+   },
+   {
+    "id": "coc",
+    "on": "nước rút",
+    "rise": 0.55,
+    "seconds": 1.0
+   },
+   {
+    "id": "j1",
+    "on": "nước rút",
+    "roll": 22,
+    "pitch": -8,
+    "sink": 0.45,
+    "seconds": 1.0
+   },
+   {
+    "id": "j2",
+    "on": "nước rút",
+    "roll": -19,
+    "pitch": -7,
+    "sink": 0.4,
+    "seconds": 1.0
+   }
+  ],
+  "sfx": [
+   {
+    "on": "mắc kẹt",
+    "name": "crack"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "B",
+    "of": "coc",
+    "side": "far_left"
+   },
+   {
+    "on": "mắc kẹt",
+    "frame": "B",
+    "of": "coc",
+    "side": "left",
+    "move": "push_in"
+   }
+  ]
+ },
+ {
+  "at": "Quân ta từ hai",
+  "idea": "the Dai Viet army pours out on both banks and cheers; the stuck enemy junks burn",
+  "place": "song",
+  "music": "payoff",
+  "cast": {
+   "linh1": {
+    "spot": "left",
+    "pose": "m:cheer",
+    "face": "k:excited"
+   },
+   "linh2": {
+    "spot": "right",
+    "pose": "m:cheer@0.3",
+    "face": "k:happy"
+   },
+   "ngoquyen": {
+    "spot": "back",
+    "pose": "hands_hips",
+    "face": "k:proud"
+   }
+  },
+  "extras": [
+   {
+    "like": "linh1",
+    "n": 18,
+    "area": [
+     -4.6,
+     3.6,
+     2.2,
+     7.5
+    ],
+    "pose": "m:cheer",
+    "face": "k:excited"
+   }
+  ],
+  "things": [
+   {
+    "id": "quan_trai",
+    "on": "đổ ra",
+    "to": [
+     -0.6,
+     21
+    ],
+    "seconds": 1.5
+   },
+   {
+    "id": "quan_phai",
+    "on": "đổ ra",
+    "to": [
+     16.6,
+     23
+    ],
+    "seconds": 1.5
+   },
+   {
+    "id": "j1",
+    "on": "đổ ra",
+    "fire": true
+   },
+   {
+    "id": "j2",
+    "on": "đại",
+    "fire": true
+   },
+   {
+    "id": "j3",
+    "on": "thắng",
+    "fire": true
+   }
+  ],
+  "sfx": [
+   {
+    "on": "đại thắng",
+    "name": "cheer"
+   }
+  ],
+  "shots": [
+   {
+    "frame": "W",
+    "of": [
+     "linh1",
+     "linh2"
+    ],
+    "move": "pull_out"
+   },
+   {
+    "on": "đại",
+    "frame": "B",
+    "of": "coc",
+    "side": "far_left",
+    "height": 2
+   }
+  ]
+ },
+ {
+  "at": "Làng quê bên sông",
+  "idea": "a farmer walks his buffalo past the banyan, peace again",
+  "place": "lang",
+  "transition": "iris",
+  "cast": {
+   "nongdan": {
+    "spot": "left",
+    "view": "34",
+    "dir": 1,
+    "pose": "stand",
+    "face": "k:happy"
+   },
+   "trau": {
+    "spot": "right",
+    "pose": "eat"
+   }
+  },
+  "acts": [
+   {
+    "on": "bình yên",
+    "who": "nongdan",
+    "to": "front_left",
+    "walk": "B"
+   }
+  ],
+  "shots": [
+   {
+    "on": "bên",
+    "frame": "B",
+    "of": "rice_field",
+    "side": "right",
+    "move": "crane_down"
+   },
+   {
+    "on": "bình yên",
+    "frame": "W",
+    "of": [
+     "nongdan",
+     "trau"
+    ],
+    "side": "right"
+   }
+  ]
+ }
 ]

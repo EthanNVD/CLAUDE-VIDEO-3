@@ -1,6 +1,20 @@
 {
  "cues": [
   {
+   "t": 10.203,
+   "id": "splash",
+   "gain": null,
+   "dur": null,
+   "beat": 3
+  },
+  {
+   "t": 10.203,
+   "id": "splash",
+   "gain": null,
+   "dur": null,
+   "beat": 3
+  },
+  {
    "t": 5.35,
    "id": "hammer",
    "gain": null,

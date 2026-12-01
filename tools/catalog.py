@@ -120,7 +120,9 @@ ITEM_OPTS = {"gate": {"text": "STALAG VIII-B", "barbed": True}, "sign": {"text":
              "signpost": {"signs": ["BERLIN", "HÀ NỘI"]}, "crate": {"n": 2, "text": "RED CROSS"}, "parcel": {"mark": "cross"},
              "board_game": {"text": "GAME"}, "hut": {"lit": True, "chimney": True}, "watchtower": {"lit": False},
              "flagpole": {"colors": ["#c23d33", "#f2f2f2"]}, "chest": {"open": True}, "bowl": {"rice": True}, "basket": {"fill": "#e0453a"},
-             "cart": {"load": "hay"}, "cong_lang": {"text": "LÀNG ĐÔNG NGẠC"}, "pho_hanoi": {"signs": ["HIỆU THUỐC", "TẠP HÓA", "MAY MẶC", "CÀ PHÊ"]}, "boat": {"roof": True}, "market_stall": {}, "rice_field": {"w": 6, "d": 4}, "river": {"len": 10, "w": 3}}
+             "cart": {"load": "hay"}, "cong_lang": {"text": "LÀNG ĐÔNG NGẠC"}, "pho_hanoi": {"signs": ["HIỆU THUỐC", "TẠP HÓA", "MAY MẶC", "CÀ PHÊ"]}, "boat": {"roof": True, "crew": 1, "oars": True}, "market_stall": {}, "rice_field": {"w": 6, "d": 4}, "river": {"len": 10, "w": 3},
+             "karst": {"h": 14, "r": 4}, "troops": {"n": 14, "area": [-2.5, -1, 2.5, 1]}, "war_boat": {"sail": True}, "coc_bach_dang": {"w": 6, "n": 15},
+             "splash_fx": {"loop": 2}}
 SKIP_ITEMS = {"grass", "flowers"}
 
 

@@ -13,7 +13,15 @@
 //           color, windows: 2, window_light: 'day' | 'night' | 'warm', door: 'right' | 'left' | 'back' | 'none', beams: true },
 //   backdrop: 'mountains' | 'snow_mountains' | 'hills' | 'forest' | 'snow_forest' | 'jungle' | 'city' | 'old_city' | 'sea' | 'desert' | 'none',
 //   weather: 'snow' | 'rain' | 'none',
+//   far: ['karst' | 'treeline' | 'palms' | 'village'],   far layers on rings 30-140 m (with a backdrop, or instead of it)
+//   haze: 0..1,                distance haze: far things fade into the horizon colour (0.5 = humid river air, 0.8 = fog)
 //   items: [{ kind, at: [x, y], rot: degrees, scale: 1, color, id, ...kind options }],
+//     { kind: 'scatter', what: <kind or [kinds]>, line: [[x, y], ...] + gap | area: [x0, y0, x1, y1] + n, scale: [lo, hi],
+//       hs: [lo, hi] (heights), clear: [[x0, y0, x1, y1]], heading, turn, colors, seed }  -> many copies as set dressing
+//     scenery: true    set dressing: no anchors, no camera box, no shadow; hides on frames where it would cover the lens
+//     anim: [{ t0, t1, to: [x, y], rot, roll, pitch, dz, ease }], bob: metres     a thing that moves (film seconds)
+//     fire_t, smoke_t, splash_t, hide_t, show_t                                   events on a thing (film seconds)
+//     (anim and the event times are written by tools/compile.py from a beat's "things" entries)
 //   seed: 1
 // }
 // Every item writes anchors (named points the camera and the actors can use): "<id or kind>" plus kind-specific ones
@@ -41,6 +49,9 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       for (let i = 0; i < n; i++) { g.fillStyle = hex(0.86 + r() * 0.22); g.fillRect(i * 256 / n + 2, 0, 256 / n - 4, 256); }
       g.strokeStyle = hex(0.55); g.lineWidth = 3; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * 256 / n, 0); g.lineTo(i * 256 / n, 256); g.stroke(); }
       g.strokeStyle = hex(0.75); g.lineWidth = 1; for (let i = 0; i < 40; i++) { const x = r() * 256, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 4 - 2, y + 20 + r() * 30); g.stroke(); }
+    } else if (kind === 'strakes') {     // hull planks, lengthwise
+      for (let i = 0; i < 4; i++) { g.fillStyle = hex(0.86 + r() * 0.24); g.fillRect(0, i * 64 + 2, 256, 60); }
+      g.strokeStyle = hex(0.5); g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(256, i * 64); g.stroke(); }
     } else if (kind === 'logs') {
       for (let i = 0; i < 8; i++) { const y = i * 32; const gr = g.createLinearGradient(0, y, 0, y + 32); gr.addColorStop(0, hex(0.7)); gr.addColorStop(0.35, hex(1.08)); gr.addColorStop(1, hex(0.62)); g.fillStyle = gr; g.fillRect(0, y, 256, 32); }
       g.strokeStyle = hex(0.45); g.lineWidth = 2; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(0, i * 32); g.lineTo(256, i * 32); g.stroke(); }
@@ -68,6 +79,155 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
   const mat = (col, texKind, rep) => texKind ? toon('#ffffff', { map: tex(texKind, col, rep) }) : toon(col);
   const glow = (col, op = 1) => new THREE.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, toneMapped: false, fog: false });
   const shade3 = (c, k = 0.8) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
+
+  // ------------------------------------------------------------------ set dressing, moving things, effects (2026-12, lessons from claude video 2)
+  const LT = (ctx.light && ctx.light.tint) || '#ffffff';      // cut-out sprites take the place's tint, like the cast cards
+  const SCN = [];                                              // set dressing spheres {grp, c, r} for the lens test (end of file)
+  const P3 = (pt) => Array.isArray(pt) ? B2T(pt) : pt;         // a plan point [x, y, z] (item frame) or a three.js Vector3
+  let DOT = null;
+  const dotTex = () => DOT || (DOT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })());
+  const CREW = new Map();
+  function crewTex(body, head, hatCol, arms) {      // a small cut-out soldier / sailor / villager (64x128 drawing, house ink)
+    const key = [body, head, hatCol, arms].join('|'); if (CREW.has(key)) return CREW.get(key);
+    const c = document.createElement('canvas'); c.width = 96; c.height = 192; const g = c.getContext('2d'), ink = '#2a1a1f'; g.lineJoin = g.lineCap = 'round';
+    if (arms === 'spear') { g.strokeStyle = '#6a4a2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(76, 16); g.lineTo(76, 186); g.stroke(); g.fillStyle = '#c9ccd6'; g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(76, 2); g.lineTo(83, 20); g.lineTo(69, 20); g.closePath(); g.fill(); g.stroke(); }
+    g.strokeStyle = ink; g.lineWidth = 5; g.fillStyle = '#3a2a22'; g.fillRect(33, 140, 12, 44); g.strokeRect(33, 140, 12, 44); g.fillRect(51, 140, 12, 44); g.strokeRect(51, 140, 12, 44);
+    g.fillStyle = body; g.beginPath(); if (g.roundRect) g.roundRect(23, 78, 50, 70, 10); else g.rect(23, 78, 50, 70); g.fill(); g.stroke();
+    g.lineWidth = 6; g.beginPath(); if (arms === 'up') { g.moveTo(26, 88); g.lineTo(10, 58); g.moveTo(70, 88); g.lineTo(86, 58); } else if (arms === 'spear') { g.moveTo(68, 92); g.lineTo(76, 112); } else { g.moveTo(26, 90); g.lineTo(20, 126); g.moveTo(70, 90); g.lineTo(76, 126); } g.stroke();
+    g.lineWidth = 5; g.fillStyle = '#f6e7c8'; g.beginPath(); g.arc(48, 54, 24, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = ink; g.beginPath(); g.arc(40, 55, 3.2, 0, 7); g.arc(56, 55, 3.2, 0, 7); g.fill();
+    if (head !== 'none') { g.fillStyle = hatCol; g.beginPath();
+      if (head === 'conical') { g.moveTo(12, 44); g.lineTo(48, 14); g.lineTo(84, 44); g.closePath(); }
+      else if (head === 'band') { g.rect(22, 34, 52, 12); }
+      else { g.arc(48, 48, 26, Math.PI, 0); g.lineTo(78, 46); g.lineTo(18, 46); g.closePath(); }
+      g.fill(); g.stroke(); if (head === 'helmet') { g.beginPath(); g.moveTo(48, 22); g.lineTo(48, 8); g.stroke(); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; CREW.set(key, t); return t;
+  }
+  function crewSprite(parent, pt, o = {}) {        // always faces the lens; feet on pt
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: crewTex(o.body || '#4a5a7a', o.head || 'helmet', o.hat || '#7a6a4a', o.arms || 'spear'), color: LT, transparent: true, alphaTest: 0.3 }));
+    const h = o.h || 1.2; sp.center.set(0.5, 0); sp.scale.set(h * 0.5, h, 1); sp.position.copy(P3(pt)); sp.name = 'crew'; sp.userData.role = 'cloth'; sp.userData.noExport = true; parent.add(sp); return sp;
+  }
+  function flamesAt(parent, pt, t0, s = 1) {       // fire that grows from t0 (film seconds), flickers, lights its surroundings
+    const g = new THREE.Group(); g.position.copy(P3(pt)); parent.add(g); const fl = [], cols = ['#ff5a1a', '#ff7a2a', '#ffa23a', '#ffc85a', '#fff0a8'];
+    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry((0.42 - i * 0.04) * s, (1.6 - i * 0.12) * s, 7), glow(cols[i % 5])); m.position.set(R(-0.6, 0.6) * s, (0.75 - i * 0.04) * s, R(-0.5, 0.5) * s); m.name = 'fire_flame'; m.userData.role = 'lamp'; m.userData.noExport = true; g.add(m); fl.push(m); }
+    const pl = new THREE.PointLight('#ff8a3a', 0, 12 * s, 1.5); pl.position.set(0, 1.4 * s, 0); g.add(pl);
+    updaters.push((f, t) => { const on = t >= t0; g.visible = on; const k = on ? Math.min(1, (t - t0) / 0.7) : 0;
+      fl.forEach((m, i) => m.scale.set(k * (1 + 0.12 * Math.sin(t * 9 + i)), k * (1 + 0.28 * Math.sin(t * 13 + i * 2)), k)); pl.intensity = on ? k * (3.2 + 0.7 * Math.sin(t * 11)) : 0; });
+  }
+  function smokeAt(parent, pt, t0, s = 1, col = '#4a4440') {    // a column of soft puffs rising and drifting from t0
+    const g = new THREE.Group(); g.position.copy(P3(pt)); parent.add(g); const ps = [];
+    for (let i = 0; i < 16; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(), color: col, transparent: true, opacity: 0, depthWrite: false })); sp.userData.noExport = true; g.add(sp); ps.push([sp, i / 16, R(-0.5, 0.5)]); }
+    updaters.push((f, t) => { const on = t >= t0; g.visible = on; if (!on) return; const life = Math.min(1, (t - t0) / 1.2);
+      for (const [sp, ph, dx] of ps) { const u = (t * 0.2 + ph) % 1; sp.position.set((dx + u * 2.2) * s, (1.0 + u * 8) * s, (u * 1.0) * s); const sc = (1.0 + u * 3.6) * s; sp.scale.set(sc, sc, 1); sp.material.opacity = life * 0.8 * Math.sin(Math.PI * Math.min(1, u * 1.1)); } });
+  }
+  function splashAt(parent, pt, t0, s = 1, loop = 0) {   // drops thrown up at t0 that fall back, and a ring spreading on the water
+    const N = 70, pos = new Float32Array(N * 3), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ color: '#f4fbff', map: dotTex(), size: 0.32 * s, transparent: true, depthWrite: false, alphaTest: 0.02, toneMapped: false });
+    const o3 = P3(pt), pts = new THREE.Points(geo, m); pts.frustumCulled = false; pts.userData.noExport = true; pts.position.copy(o3); parent.add(pts);
+    const v = Array.from({ length: N }, () => [R(-1, 1) * 2.4 * s, R(-1, 1) * 2.4 * s, R(3, 8) * s]);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(o3.x, 0.08, o3.z); ring.userData.noExport = true; parent.add(ring);
+    updaters.push((f, t) => { let dt = t - t0; if (loop > 0 && dt > 0) dt %= loop; const on = dt >= 0 && dt < 1.7; pts.visible = on; ring.visible = dt >= 0 && dt < 2.4;
+      if (on) { for (let i = 0; i < N; i++) { const [vx, vy, vz] = v[i], q = B2T([vx * dt, vy * dt, Math.max(0, vz * dt - 4.9 * dt * dt)]); pos[i * 3] = q.x; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; } geo.attributes.position.needsUpdate = true; m.opacity = Math.min(1, 1.7 - dt); }
+      if (ring.visible) { const k = 0.5 + dt * 1.8 * s; ring.scale.set(k, k, 1); ring.material.opacity = Math.max(0, 0.45 - dt * 0.3); } });
+  }
+  function pennant(parent, pt, w, h, cols, swallow = false) {   // a waving cloth flying from pt toward -X (the stern)
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+    g.beginPath(); if (swallow) { g.moveTo(0, 0); g.lineTo(128, 6); g.lineTo(96, 32); g.lineTo(128, 58); g.lineTo(0, 64); } else g.rect(0, 0, 128, 64); g.closePath(); g.save(); g.clip();
+    cols.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, i * 64 / cols.length, 128, 64 / cols.length + 1); }); g.restore();
+    g.beginPath(); if (swallow) { g.moveTo(0, 0); g.lineTo(128, 6); g.lineTo(96, 32); g.lineTo(128, 58); g.lineTo(0, 64); } else g.rect(1, 1, 126, 62); g.closePath(); g.strokeStyle = '#2a1a1f'; g.lineWidth = 4; g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const geo = new THREE.PlaneGeometry(w, h, 10, 1); geo.translate(w / 2, 0, 0);
+    const fm = new THREE.Mesh(geo, toon('#ffffff', { map: t, side: THREE.DoubleSide, transparent: true, alphaTest: 0.4 })); fm.position.copy(P3(pt)); fm.rotation.y = Math.PI; fm.name = 'flag_cloth'; fm.userData.role = 'cloth'; parent.add(fm);
+    const base = geo.attributes.position.array.slice(), ph = R(0, 6); updaters.push((f, tt) => { const a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = base[i * 3]; a.setZ(i, Math.sin(x * 2.4 / Math.max(0.6, w) - tt * 6 + ph) * 0.1 * x); } a.needsUpdate = true; });
+    return fm;
+  }
+  function karst(H, at, h, r, col = '#8a918a', top = '#4f6e45') {    // a limestone tower (Ha Long, Ninh Binh, Guilin): lumpy, leaning, green on top and in patches
+    const o = { cast: false, recv: false }, ph = R(0, 6.28), lean = R(-0.1, 0.1), pts = [];
+    for (let i = 0; i <= 10; i++) { const u = i / 10, cap = u > 0.82 ? Math.sqrt(Math.max(0, (1 - u) / 0.18)) * 0.85 + 0.15 : 1; pts.push(new THREE.Vector2(Math.max(0.05, r * (0.92 - 0.36 * u + 0.1 * Math.sin(u * 7 + ph)) * cap), u * h)); }
+    const geo = new THREE.LatheGeometry(pts, 9), pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = 1 + 0.12 * Math.sin(pa.getX(i) * 1.7 + y * 0.6 + ph); pa.setX(i, pa.getX(i) * k + lean * y); pa.setZ(i, pa.getZ(i) * k); }
+    geo.computeVertexNormals(); const m = new THREE.Mesh(geo, mat(col)); m.position.copy(B2T([at[0], at[1], -1])); m.name = 'karst'; m.userData.role = 'stone'; H.grp.add(m);
+    H.ball('karst_green', 'foliage', r * 0.42, [at[0] + lean * h, at[1], h - 1.3], top, { sz: [1.15, 1.15, 0.5], seg: 8, seg2: 6, ...o });
+    for (let k = 0; k < 6; k++) { const zz = h * R(0.15, 0.8), a = R(0, 6.28), rr = r * (0.9 - 0.38 * zz / h); H.ball('karst_green', 'foliage', r * R(0.2, 0.32), [at[0] + lean * zz + Math.cos(a) * rr, at[1] + Math.sin(a) * rr, zz - 1], shade3(top, R(0.85, 1.12)), { sz: [1.3, 1.3, 0.7], seg: 7, seg2: 5, ...o }); }
+  }
+  // a wooden hull: a side profile [[x, z]...] extruded across the beam, narrowed toward bow (+X), stern and keel; it sits `draft` deep
+  function hull(H, L, B, prof, col, draft, deckH) {
+    const taper = (x) => { const u = Math.min(1, Math.abs(x) / (L / 2)); return x > 0 ? 1 - 0.62 * Math.pow(u, 2.2) : 1 - 0.35 * Math.pow(u, 2.5); };
+    const keel = (yy) => 0.45 + 0.55 * Math.min(1, Math.max(0, yy) / deckH);
+    const sh = new THREE.Shape(); prof.forEach(([x, z], i) => i ? sh.lineTo(x, z) : sh.moveTo(x, z)); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: B, bevelEnabled: false, steps: 1 }); geo.translate(0, 0, -B / 2);
+    const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), yy = pa.getY(i); pa.setZ(i, pa.getZ(i) * taper(x) * keel(yy)); } geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat(col, 'strakes', [1, 1])); m.position.y = -draft; m.name = 'hull'; m.userData.role = 'wood'; m.castShadow = m.receiveShadow = true; H.grp.add(m);
+    return (x, yy) => B / 2 * taper(x) * keel(yy);              // half beam at x, at height yy of the profile
+  }
+  function oarsOn(H, p, list) {    // oars [{x, half, z}] on both sides; they row while the boat moves (anim "to") or when p.row
+    const om = mat('#7a5a3a'), all = [], be = 0.42, ln = p.oar_len ?? 2.8;
+    for (const sd of [-1, 1]) for (const q of list) { const piv = new THREE.Group(); piv.position.copy(B2T([q.x, sd * q.half, q.z])); H.grp.add(piv);
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, ln, 6), om); o.rotation.x = Math.atan2(-sd * Math.cos(be), -Math.sin(be)); o.position.set(0, -Math.sin(be) * ln / 2, -sd * Math.cos(be) * ln / 2); o.name = 'oar'; o.userData.role = 'wood'; o.castShadow = true; piv.add(o); all.push([piv, sd]); }
+    const keys = (p.anim || []).filter(k => k.to), rowing = (t) => p.row === true || keys.some(k => t >= k.t0 - 0.3 && t <= k.t1 + 0.3);
+    updaters.push((f, t) => { const a = rowing(t) ? Math.sin(t * 2.8) * 0.38 : 0.15; for (const [pv, sd] of all) pv.rotation.y = sd * a; });
+  }
+  function battenSail(col) {   // a junk sail: matting with dark battens
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 256, 256); g.fillStyle = shade3(col, 1.1); for (let i = 0; i < 7; i++) g.fillRect(0, i * 36 + 4, 256, 14);
+    g.strokeStyle = '#2a1a1f'; g.lineWidth = 6; for (let i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(0, i * 36 + 2); g.lineTo(256, i * 36 + 2); g.stroke(); } g.lineWidth = 10; g.strokeRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return toon('#ffffff', { map: t, side: THREE.DoubleSide });
+  }
+  function sail(H, mx, base, mh, w, k, material, trim) {   // a bellied sail on a mast at x = mx
+    const shh = mh * 0.72, sg = new THREE.PlaneGeometry(w, shh, 10, 6), sp = sg.attributes.position;
+    for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), y = sp.getY(i), u = x / w + 0.5, v = y / shh + 0.5; sp.setZ(i, Math.sin(u * Math.PI) * 0.4 * k + Math.sin(v * Math.PI) * 0.12); sp.setX(i, x + (v - 0.5) * w * 0.18); }
+    sg.computeVertexNormals(); const m = new THREE.Mesh(sg, material); m.position.copy(B2T([mx - w * 0.3, 0, base + mh - shh / 2 - 0.3])); m.rotation.y = trim * Math.PI / 180; m.name = 'sail'; m.userData.role = 'cloth'; m.castShadow = true; H.grp.add(m); return m;
+  }
+  // a moving thing: keys in film seconds [{t0, t1, to: [x, y], rot, roll, pitch, dz, ease}] applied in time order; bob = metres of swell
+  function animate(grp, it) {
+    const at0 = it.at || [0, 0], z0 = it.z || 0, r0 = it.rot || 0, sc = it.scale || 1, keys = (it.anim || []).slice().sort((a, b) => a.t0 - b.t0);
+    const ease = (u, e) => e === 'in' ? u * u : e === 'linear' ? u : e === 'out' ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
+    const ph = it.bob_phase ?? (at0[0] * 1.3 + at0[1] * 0.7); grp.rotation.order = 'YXZ';
+    updaters.push((f, t) => {
+      let x = at0[0], y = at0[1], z = z0, rot = r0, roll = 0, pitch = 0;
+      for (const k of keys) { const u = t <= k.t0 ? 0 : t >= k.t1 ? 1 : ease((t - k.t0) / Math.max(1e-3, k.t1 - k.t0), k.ease);
+        if (k.to) { x += (k.to[0] - x) * u; y += (k.to[1] - y) * u; } if (k.rot != null) rot += (k.rot - rot) * u; if (k.dz != null) z += k.dz * u;
+        if (k.roll != null) roll += (k.roll - roll) * u; if (k.pitch != null) pitch += (k.pitch - pitch) * u; }
+      const b = it.bob ? Math.sin(t * 1.7 + ph) * it.bob : 0, br = it.bob ? Math.sin(t * 1.3 + ph) * 1.6 : 0, bp = it.bob ? Math.sin(t * 1.1 + ph * 0.7) * 0.8 : 0;
+      grp.position.copy(B2T([x, y, z + b])); grp.rotation.set((roll + br) * Math.PI / 180, rot * Math.PI / 180, (pitch + bp) * Math.PI / 180); grp.scale.setScalar(sc);
+    });
+  }
+  // events on a thing (film seconds): fire, smoke, splash, hide, show. Makers may say where (H.fx = {fire: [[x,y,z,size]...], smoke, splash})
+  function events(H, it) {
+    if (it.fire_t == null && it.smoke_t == null && it.splash_t == null && it.hide_t == null && it.show_t == null) return;
+    const F = H.fx || {}; H.grp.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(H.grp); let top = null, big = 1;
+    if (!bb.isEmpty()) { const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); top = H.grp.worldToLocal(new THREE.Vector3(c.x, bb.max.y - sz.y * 0.25, c.z)); big = Math.max(0.6, Math.min(2.0, Math.max(sz.x, sz.z) / 3)); }
+    if (it.fire_t != null) for (const q of (F.fire || [top])) if (q) flamesAt(H.grp, Array.isArray(q) ? q.slice(0, 3) : q, it.fire_t + R(0, 0.5), Array.isArray(q) && q[3] ? q[3] : big);
+    if (it.fire_t != null || it.smoke_t != null) { const q = F.smoke || top; if (q) smokeAt(H.grp, q, it.smoke_t ?? it.fire_t + 0.3, big * 1.1); }
+    if (it.splash_t != null) { const q = F.splash || (top && new THREE.Vector3(top.x, 0.05, top.z)); if (q) splashAt(H.grp, q, it.splash_t, Math.max(0.8, big * 0.8)); }
+    if (it.hide_t != null || it.show_t != null) { const h0 = it.hide_t, s0 = it.show_t, g = H.grp;
+      updaters.push((f, t) => { let v = s0 == null ? true : t >= s0; if (h0 != null) v = (s0 == null || h0 > s0) ? v && t < h0 : (t < h0 || t >= s0); g.visible = v; }); }
+  }
+  // scatter: one item -> many plain set-dressing copies along lines or in an area; the acting area and the camera side stay clear
+  function expandScatter(items) {
+    const out = [], STAGE = layout.stage_clear === false ? null : (layout.stage_clear || [-4.2, -16, 4.2, 4.0]);
+    for (const it of items) {
+      if (it.kind !== 'scatter') { out.push(it); continue; }
+      let s0 = ((it.seed || 3) * 7919 + 17) % 2147483647; const rr = () => { s0 = (s0 * 16807) % 2147483647; return (s0 - 1) / 2147483646; }; const RR = (a, b) => a + (b - a) * rr();
+      const clear = [...(it.clear || [])]; if (STAGE && it.keep_stage !== false) clear.push(STAGE);
+      const inClear = (x, y) => clear.some(([x0, y0, x1, y1]) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && y >= Math.min(y0, y1) && y <= Math.max(y0, y1));
+      const pts = [];
+      if (it.line) { const L = it.line, gap = it.gap || 2.5, j = it.jitter ?? gap * 0.35;
+        for (let k = 0; k < L.length - 1; k++) { const [x0, y0] = L[k], [x1, y1] = L[k + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / gap));
+          for (let i = 0; i < n + (k === L.length - 2 ? 1 : 0); i++) { const u = i / n; pts.push([x0 + (x1 - x0) * u + RR(-j, j), y0 + (y1 - y0) * u + RR(-j, j)]); } } }
+      else { const [x0, y0, x1, y1] = it.area || [-20, 6, 20, 30], n = it.n || 20, md = it.min_gap ?? 1.0; let tries = 0;
+        while (pts.length < n && tries++ < n * 80) { const x = RR(x0, x1), y = RR(y0, y1); if (!inClear(x, y) && pts.every(([a, b]) => Math.hypot(a - x, b - y) >= md)) pts.push([x, y]); } }
+      const skip = new Set(['kind', 'what', 'line', 'area', 'n', 'gap', 'jitter', 'clear', 'scale', 'seed', 'min_gap', 'keep_stage', 'hs', 'colors', 'heading', 'turn', 'id']);
+      const rest = Object.fromEntries(Object.entries(it).filter(([k]) => !skip.has(k))), kinds = Array.isArray(it.what) ? it.what : [it.what];
+      pts.forEach(([x, y], i) => { if (inClear(x, y)) return;
+        const o = { ...rest, kind: kinds[Math.floor(rr() * kinds.length) % kinds.length], at: [x, y], scenery: true };
+        o.rot = it.heading != null ? it.heading + RR(-(it.turn ?? 10), it.turn ?? 10) : RR(0, 360);
+        o.scale = it.scale ? RR(it.scale[0], it.scale[1]) : 1; if (it.hs) o.h = RR(it.hs[0], it.hs[1]);
+        if (it.colors) { const cv = it.colors[i % it.colors.length]; if (Array.isArray(cv)) o.colors = cv; else o.color = cv; }
+        out.push(o); });
+    }
+    return out;
+  }
 
   // ------------------------------------------------------------------ group helper: local plan coordinates inside one item
   function item(it, kind) {
@@ -408,7 +568,7 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       H.box('stall_awning', 'cloth', 2.6, 1.6, 0.06, [0, 0.1, 2.2], col, { rx: 0.18 });
       const gc = ['#e0453a', '#f2b13c', '#7aa93c', '#c2553a', '#e8a23a', '#efe6cf'];
       for (let k = 0; k < 9; k++) H.ball('stall_goods', 'cloth', 0.1, [-0.85 + (k % 5) * 0.42, -0.15 + Math.floor(k / 5) * 0.25, 0.98], gc[k % gc.length], { seg: 8, seg2: 6 });
-      H.anchor(p.name, [0, -0.8, 1.0]);
+      H.anchor(p.name, [0, -0.8, 1.0]); H.anchor(p.name + '_behind', [0, 0.85, 0]);
     },
     cart(H, p) {
       H.box('cart_bed', 'wood', 1.8, 1.1, 0.12, [0, 0, 0.65], '#8a6a48', { tex: 'planks' }); for (const y of [-0.55, 0.55]) H.box('cart_side', 'wood', 1.8, 0.06, 0.35, [0, y, 0.77], '#7a5a3e');
@@ -443,10 +603,48 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
     cannon(H, p) { H.cyl('cannon_barrel', 'metal', 0.14, 2.2, [0.6, 0, 0.9], '#3a3a36', { axis: 'x', seg: 12, r2: 0.1 }); for (const y of [-0.5, 0.5]) H.cyl('cannon_wheel', 'wood', 0.6, 0.1, [0, y, 0.6], '#6a4a30', { axis: 'y', seg: 14 }); H.box('cannon_trail', 'wood', 1.6, 0.2, 0.15, [-0.9, 0, 0.35], '#6a4a30', { rzz: 0.25 }); H.anchor(p.name, [0, -1.2, 0.8]); },
     train_wagon(H, p) { const col = p.color || '#7a3a2a'; H.box('wagon_body', 'wood', 7, 2.6, 2.6, [0, 0, 0.9], col, { tex: 'planks', rep: [5, 2] }); H.box('wagon_roof', 'metal', 7.2, 2.8, 0.15, [0, 0, 3.5], '#4a4a4a'); H.box('wagon_door', 'wood', 1.6, 0.08, 2.0, [0, -1.32, 1.1], '#5a2a1a', { tex: 'planks' }); for (const x of [-2.5, -1.6, 1.6, 2.5]) for (const y of [-1, 1]) H.cyl('wagon_wheel', 'metal', 0.45, 0.15, [x, y, 0.45], '#2a2a2a', { axis: 'y', seg: 14 }); H.anchor(p.name, [0, -2.4, 1.6]); },
     locomotive(H, p) { const col = p.color || '#2a2a30'; H.cyl('loco_boiler', 'metal', 1.0, 5, [0.5, 0, 2.0], col, { axis: 'x', seg: 16 }); H.box('loco_cab', 'metal', 2.0, 2.4, 2.6, [-2.6, 0, 1.0], col); H.cyl('loco_chimney', 'metal', 0.3, 1.2, [2.4, 0, 2.8], '#1a1a1a', { r2: 0.45 }); for (const x of [-2.4, -0.8, 0.8, 2.2]) for (const y of [-0.9, 0.9]) H.cyl('loco_wheel', 'metal', 0.6, 0.15, [x, y, 0.6], '#8a2a2a', { axis: 'y', seg: 16 }); H.anchor(p.name, [0, -2.2, 1.8]); },
-    boat(H, p) {      // small wooden boat / sampan
-      const len = p.len ?? 4, col = p.color || '#7a5a3e'; H.box('boat_hull', 'wood', len, 1.2, 0.45, [0, 0, 0], col, { tex: 'planks' }); H.box('boat_bow', 'wood', 0.6, 0.8, 0.5, [len / 2 + 0.2, 0, 0.05], col); H.box('boat_stern', 'wood', 0.5, 0.9, 0.5, [-len / 2 - 0.15, 0, 0.05], col);
-      if (p.roof) H.cyl('boat_roof', 'foliage', 0.75, 1.6, [0, 0, 0.6], '#b8995a', { axis: 'x', seg: 10, tex: 'thatch' });
+    boat(H, p) {      // small wooden boat / sampan: a real hull; roof = woven tunnel roof; oars, crew (cut-outs), row (true = always rowing)
+      const L = p.len ?? 4.5, B = p.beam ?? 1.35, DR = 0.25, D = 0.6 - DR;
+      const half = hull(H, L, B, [[-L / 2, 0.85], [-L / 2 + 0.35, 0.25], [-L / 4, 0], [L / 4, 0], [L / 2 - 0.3, 0.3], [L / 2 + 0.15, 0.95], [L / 2 - 0.4, 0.7], [L / 4, 0.6], [-L / 4, 0.6], [-L / 2 + 0.5, 0.75]], p.color || '#7a5a3e', DR, 0.6);
+      H.box('boat_deck', 'wood', L * 0.55, B * 0.8, 0.03, [0, 0, D + 0.01], '#9a7a50', { tex: 'planks' });
+      if (p.roof) H.cyl('boat_roof', 'foliage', B * 0.46, L * 0.38, [-L * 0.05, 0, D + 0.12], '#b8995a', { axis: 'x', seg: 12, tex: 'thatch' });
+      if (p.oars) oarsOn(H, p, [{ x: -L * 0.18, half: half(-L * 0.18, 0.5), z: D + 0.05 }]);
+      for (let i = 0; i < (p.crew ?? 0); i++) crewSprite(H.grp, [L * (0.2 - i * 0.35), 0, D], { body: p.crew_color || '#6a4a30', head: p.crew_hat || 'conical', hat: p.crew_hat_color || '#d9c48a', arms: 'down', h: 1.2 });
+      H.fx = { fire: [[0, 0, D, 0.8]], smoke: [0, 0, D + 1], splash: [L / 2 - 0.2, 0, 0.1] };
       H.anchor(p.name, [0, -1.2, 0.6]);
+    },
+    junk(H, p) {      // a war junk (Chinese / Yuan / Japanese / pirate): high stern castle, battened sails, pennants, oars, shields, painted eyes, crew
+      const L = p.len ?? 11, B = p.beam ?? 3.0, DR = 0.55, D = 1.25 - DR;
+      const half = hull(H, L, B, [[-L / 2, 2.5], [-L / 2 + 0.35, 0.55], [-L / 4, 0.0], [L / 4, 0.0], [L / 2 - 0.35, 0.65], [L / 2, 1.75], [L / 2 - 0.7, 1.7], [L / 4, 1.25], [-L / 4, 1.25], [-L / 2 + 1.9, 1.7], [-L / 2 + 0.5, 2.45]], p.color || '#6b4a2e', DR, 1.25);
+      H.box('junk_deck', 'wood', L * 0.52, B * 0.86, 0.05, [0, 0, D + 0.01], p.deck || '#9a7a50', { tex: 'planks' });
+      for (const sd of [-1, 1]) H.box('junk_rail', 'wood', L * 0.55, 0.08, 0.08, [0, sd * B * 0.43, D + 0.5], '#4a3020');
+      const shc = p.shields || ['#8a1f1a', '#2a2a2a', '#c9a030'];
+      for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) { const x = -L / 4 + 0.4 + i * (L / 2 - 0.8) / 6, m = new THREE.Mesh(new THREE.CircleGeometry(0.27, 18), toon(shc[i % shc.length])); m.position.copy(B2T([x, sd * (half(x, 1.4) + 0.03), D + 0.2])); if (sd > 0) m.rotation.y = Math.PI; m.name = 'shield'; m.userData.role = 'paint'; H.grp.add(m); }
+      for (const sd of [-1, 1]) { const ex = L / 2 - 1.1, hw = half(ex, 1.15) + 0.04;
+        for (const [r, c, dd] of [[0.27, '#f4efe2', 0], [0.12, '#1a1a1a', 0.015]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), toon(c)); m.position.copy(B2T([ex, sd * (hw + dd), 1.15 - DR])); if (sd > 0) m.rotation.y = Math.PI; m.name = 'boat_eye'; m.userData.role = 'paint'; H.grp.add(m); } }
+      H.box('junk_castle', 'wood', 2.2, B * 0.62, 1.3, [-L / 2 + 1.6, 0, 1.7 - DR], p.castle || '#7a4a2a', { tex: 'planks' });
+      H.gable('junk_castle_roof', 'roof', 2.7, B * 0.82, 0.7, [-L / 2 + 1.6, 0, 3.0 - DR], p.roof || '#8a2a1e');
+      for (const sd of [-1, 1]) H.box('junk_window', 'wood', 0.5, 0.05, 0.35, [-L / 2 + 1.6, sd * B * 0.32, 2.2 - DR], '#2a1a12');
+      const masts = p.masts || (L > 9 ? [[0.6, 9.5, 1.0], [L * 0.3, 7, 0.72], [-L * 0.28, 6, 0.55]] : [[0.4, 7, 0.9]]), sm = battenSail(p.sail || '#a87a52');
+      for (const [mx, mh, k] of masts) { H.cyl('mast', 'wood', 0.11, mh, [mx, 0, D], '#5a3e28', { seg: 8 }); sail(H, mx, D, mh, L * 0.42 * k, k, sm, p.trim ?? 22);
+        pennant(H.grp, [mx, 0, D + mh - 0.3], 1.4 * k + 0.5, 0.55, [p.flag || '#d8a020'], true); }
+      const no = p.oars ?? 6; oarsOn(H, p, Array.from({ length: no }, (_, i) => { const x = -L / 5 + i * (L * 0.42) / Math.max(1, no - 1); return { x, half: half(x, 1.0), z: 1.0 - DR }; }));
+      for (let i = 0; i < (p.crew ?? 8); i++) crewSprite(H.grp, [R(-L / 4, L / 4), R(-B / 4, B / 4), D + 0.03], { body: p.crew_color || '#4a5a7a', head: p.crew_hat || 'helmet', hat: p.crew_hat_color || '#7a6a4a', h: 1.25 });
+      H.fx = { fire: [[R(-1, 1), 0, D, 1.2], [-L / 2 + 1.6, 0, 3.0 - DR, 0.9]], smoke: [0, 0, D + 1.5], splash: [L / 2 - 0.3, 0, 0.1] };
+      H.anchor(p.name, [0, -B, 1.2]); H.anchor(p.name + '_deck', [0, 0, D]);
+    },
+    war_boat(H, p) {  // a long light oared war boat (Đại Việt and other river navies): low hull, many oars, a big flag, round shields, crew
+      const L = p.len ?? 9, B = p.beam ?? 1.9, DR = 0.35, D = 0.85 - DR;
+      const half = hull(H, L, B, [[-L / 2, 1.3], [-L / 2 + 0.4, 0.4], [-L / 4, 0], [L / 4, 0], [L / 2 - 0.4, 0.45], [L / 2 + 0.25, 1.5], [L / 2 - 0.5, 1.05], [L / 4, 0.85], [-L / 4, 0.85], [-L / 2 + 0.8, 1.1]], p.color || '#7a5232', DR, 0.85);
+      H.box('boat_deck', 'wood', L * 0.62, B * 0.8, 0.04, [0, 0, D + 0.01], '#9a7a50', { tex: 'planks' });
+      const shc = p.shields || ['#b8262e', '#e8b830'];
+      for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) { const x = -L / 4 + i * (L / 2) / 5, m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 16), toon(shc[i % shc.length])); m.position.copy(B2T([x, sd * (half(x, 0.95) + 0.03), D + 0.12])); if (sd > 0) m.rotation.y = Math.PI; m.name = 'shield'; m.userData.role = 'paint'; H.grp.add(m); }
+      H.cyl('flag_pole', 'wood', 0.05, 4.2, [-L / 2 + 0.9, 0, D], '#5a3e28', { seg: 6 }); pennant(H.grp, [-L / 2 + 0.9, 0, D + 3.9], 1.7, 1.0, p.colors || ['#c23d33', '#e8b830']);
+      if (p.sail) { H.cyl('mast', 'wood', 0.08, 5, [0.6, 0, D], '#5a3e28', { seg: 6 }); sail(H, 0.6, D, 5, L * 0.3, 0.7, battenSail(typeof p.sail === 'string' ? p.sail : '#c9a46a'), p.trim ?? 18); }
+      const no = p.oars ?? 7; oarsOn(H, p, Array.from({ length: no }, (_, i) => { const x = -L / 3.2 + i * (L * 0.6) / Math.max(1, no - 1); return { x, half: half(x, 0.7), z: 0.7 - DR }; }));
+      for (let i = 0; i < (p.crew ?? 6); i++) crewSprite(H.grp, [-L / 3 + i * (L * 0.62) / Math.max(1, (p.crew ?? 6) - 1), R(-0.2, 0.2), D + 0.03], { body: p.crew_color || '#6a3a2a', head: p.crew_hat || 'band', hat: p.crew_hat_color || '#8a1f1a', h: 1.2 });
+      H.fx = { fire: [[0, 0, D, 0.9]], smoke: [0, 0, D + 1.2], splash: [L / 2 - 0.2, 0, 0.1] };
+      H.anchor(p.name, [0, -B, 0.9]); H.anchor(p.name + '_deck', [0, 0, D]);
     },
     ship(H, p) { const col = p.color || '#3a3a44'; H.box('ship_hull', 'metal', 16, 4, 2.4, [0, 0, -0.5], col); H.box('ship_deck', 'wood', 15.5, 3.8, 0.1, [0, 0, 1.9], '#8a6a48', { tex: 'planks' }); H.box('ship_bridge', 'metal', 3.5, 3, 2.4, [-2, 0, 2.0], '#e8e4da'); H.cyl('ship_funnel', 'metal', 0.6, 2.4, [1.5, 0, 2.0], p.funnel || '#b83a2a', { seg: 14 }); H.cyl('ship_mast', 'metal', 0.08, 6, [5, 0, 2], '#2a2a2a', { seg: 6 }); H.anchor(p.name, [0, -3.5, 2.5]); },
     plane(H, p) { const col = p.color || '#6a7a5a'; H.cyl('plane_body', 'metal', 0.45, 6, [0, 0, 1.4], col, { axis: 'x', seg: 12, r2: 0.25 }); H.box('plane_wing', 'metal', 1.3, 9, 0.12, [0.6, 0, 1.3], col); H.box('plane_tail', 'metal', 0.8, 2.6, 0.08, [-2.7, 0, 1.6], col); H.box('plane_fin', 'metal', 0.7, 0.08, 0.9, [-2.8, 0, 1.6], col); const prop = H.box('plane_prop', 'metal', 0.06, 2.0, 0.14, [3.05, 0, 1.4], '#2a2a2a'); updaters.push((f, t) => { prop.rotation.x = t * 40; }); for (const y of [-1.2, 1.2]) H.cyl('plane_wheel', 'metal', 0.25, 0.15, [0.6, y, 0.25], '#2a2a2a', { axis: 'y' }); H.anchor(p.name, [0, -3, 1.4]); },
@@ -470,12 +668,42 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       for (let r = 0; r < Math.floor(d / 0.4); r++) for (let i = 0; i < Math.floor(w / 0.35); i++) H.cone('paddy_rice', 'foliage', 0.06, p.ripe ? 0.55 : 0.32, [-w / 2 + 0.2 + i * 0.35 + (r % 2) * 0.17, -d / 2 + 0.3 + r * 0.4, 0], '#7fbf4a', { material: gm, seg: 4, cast: false });
       H.anchor(p.name, [0, -d / 2 - 0.8, 0.3]);
     },
-    river(H, p) { const len = p.len ?? 30, w = p.w ?? 5; const m = H.box('river', 'water', len, w, 0.03, [0, 0, 0.012], '#4f8fb0', { cast: false }); for (const y of [-w / 2, w / 2]) H.box('river_bank', 'ground', len, 0.6, 0.12, [0, y, 0], '#8a7a5a', { tex: 'mud' }); const base = m.position.y; updaters.push((f, t) => { m.material.color.setHSL(0.55, 0.38, 0.5 + 0.02 * Math.sin(t * 2)); }); H.anchor(p.name, [0, 0, 0.1]); },
+    river(H, p) {     // a river along X: water that takes the sky's colours (unlit: it reads as water under every light), flowing ripples, muddy banks
+      const len = p.len ?? 30, w = p.w ?? 5, Lc = ctx.light || {}, deep = new THREE.Color(p.color || '#24587a'), top = new THREE.Color(Lc.top || '#6a9ad0'), hor = new THREE.Color(Lc.hor || '#cfe0ee'), base = deep.clone().lerp(top, 0.35);
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#' + base.getHexString(); g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 80; i++) { const y = rnd() * 256, x = rnd() * 256, l = 6 + rnd() * 22; g.strokeStyle = `rgba(${Math.round(200 + 55 * hor.r)},${Math.round(200 + 55 * hor.g)},${Math.round(200 + 55 * hor.b)},${0.05 + rnd() * 0.12})`; g.lineWidth = 1.5 + rnd() * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(len / 9, w / 6); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, w), p.lit ? toon('#ffffff', { map: t }) : new THREE.MeshBasicMaterial({ map: t, color: '#' + new THREE.Color('#ffffff').lerp(hor, 0.25).getHexString() }));
+      m.rotation.x = -Math.PI / 2; m.position.copy(B2T([0, 0, 0.03])); m.name = 'river'; m.userData.role = 'water'; m.receiveShadow = true; H.grp.add(m);
+      for (const y of [-w / 2, w / 2]) H.box('river_bank', 'ground', len, 1.0, 0.08, [0, y, 0], '#76664a', { tex: 'mud', cast: false });
+      updaters.push((f, tt) => { t.offset.x = -tt * (p.flow ?? 0.05); }); H.anchor(p.name, [0, 0, 0.1]);
+    },
+    reeds(H, p) {     // a clump of reeds / rushes (river banks, marsh)
+      const n = p.n ?? 26, r = p.r ?? 1.2, k = (p.h ?? 1.4) / 1.4;
+      for (let i = 0; i < n; i++) { const x = R(-r, r), y = R(-r * 0.6, r * 0.6), h = R(0.9, 1.9) * k; const c = H.cone('reed', 'foliage', 0.035, h, [x, y, 0], ['#9fb35a', '#b8b868', '#8aa04a'][i % 3], { seg: 4, cast: false }); c.rotation.z = R(-0.18, 0.18); c.rotation.x = R(-0.12, 0.12); if (i % 4 === 0) H.ball('reed_head', 'foliage', 0.06, [x, y, h], '#c9b07a', { sz: [1, 1, 2.4], seg: 5, seg2: 4, cast: false }); }
+      H.anchor(p.name, [0, -r - 0.5, 0.6]);
+    },
+    mangrove(H, p) {  // a mangrove tree (cây đước / sú vẹt): arching stilt roots, dense dark canopy - estuaries, tidal rivers
+      const h = p.h ?? 3.4, col = p.color || '#3f6b3c';
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + R(0, 0.5); const rt = H.cyl('mangrove_root', 'wood', 0.05, 1.5, [Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0], '#5a4a36', { seg: 5, cast: false }); rt.rotation.z = Math.cos(a) * 0.5; rt.rotation.x = Math.sin(a) * 0.5; }
+      H.cyl('mangrove_trunk', 'wood', 0.12, h * 0.5, [0, 0, 0.9], '#5a4a36', { seg: 6 });
+      for (let k = 0; k < 5; k++) H.ball('mangrove_leaf', 'foliage', R(0.8, 1.3) * h / 3.4, [R(-0.9, 0.9), R(-0.6, 0.6), h * R(0.62, 0.9)], [col, shade3(col, 1.15), shade3(col, 0.85)][k % 3], { seg: 8, seg2: 6, sz: [1.2, 1.1, 0.8] });
+      H.anchor(p.name, [0, -1.6, 1.2]);
+    },
+    karst(H, p) { karst(H, [0, 0], p.h ?? 22, p.r ?? 6, p.color, p.top); H.anchor(p.name, [0, -(p.r ?? 6) - 1, 2]); },   // one limestone tower (islands in a bay, mountains of Ninh Binh)
+    troops(H, p) {    // a crowd of small cut-out people (an army on a far bank, villagers on a hill) in an area around `at`
+      const n = p.n ?? 20, [x0, y0, x1, y1] = p.area || [-3, -1, 3, 1], cols = p.colors || ['#6a3a2a', '#7a4a2a', '#5a3a2a'], arms = p.arms || 'mix';
+      for (let i = 0; i < n; i++) crewSprite(H.grp, [R(x0, x1), R(y0, y1), 0], { body: cols[i % cols.length], head: p.head || 'band', hat: p.hat || '#8a1f1a', arms: arms === 'mix' ? (i % 3 === 0 ? 'up' : 'spear') : arms, h: R(1.5, 1.75) });
+      H.anchor(p.name, [0, y0 - 1, 0.8]);
+    },
+    fire_fx(H, p) { flamesAt(H.grp, [0, 0, p.z0 ?? 0], p.t ?? 0, p.size ?? 1); if (p.smoke !== false) smokeAt(H.grp, [0, 0, (p.z0 ?? 0) + 1.2], (p.t ?? 0) + 0.3, p.size ?? 1); H.anchor(p.name, [0, -1.5, 0.8]); },   // a fire (burning ruins, a signal fire); t = start (s)
+    smoke_fx(H, p) { smokeAt(H.grp, [0, 0, p.z0 ?? 0], p.t ?? 0, p.size ?? 1, p.color || '#4a4440'); H.anchor(p.name, [0, -1.5, 1]); },     // a column of smoke (battle, chimney, signal)
+    splash_fx(H, p) { splashAt(H.grp, [0, 0, 0.1], p.t ?? 0, p.size ?? 1, p.loop ?? 0); H.anchor(p.name, [0, -1.5, 0.5]); },             // water thrown up (a shell, a fall); loop = repeat every N s
     // ============ interior
-    table(H, p) { const w = p.w ?? 1.7, d = p.d ?? 0.95, h = p.h ?? 0.76, col = p.color || '#8a6a48'; H.box('table_top', 'wood', w, d, 0.08, [0, 0, h - 0.08], col, { tex: 'planks' }); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.box('table_leg', 'wood', 0.08, 0.08, h - 0.08, [sx * (w / 2 - 0.08), sy * (d / 2 - 0.08), 0], '#5a3e28'); H.anchor(p.name, [0, -d / 2 - 0.6, h]); H.anchor(p.name + '_top', [0, 0, h]); },
-    chair(H, p) { const col = p.color || '#7a5a3e'; H.box('chair_seat', 'wood', 0.46, 0.46, 0.06, [0, 0, 0.44], col); H.box('chair_back', 'wood', 0.46, 0.06, 0.5, [0, 0.2, 0.5], col); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.box('chair_leg', 'wood', 0.05, 0.05, 0.44, [sx * 0.19, sy * 0.19, 0], '#5a3e28'); H.anchor(p.name, [0, -0.4, 0.5]); },
-    desk(H, p) { const col = p.color || '#7a4a2f'; H.box('desk_top', 'wood', 1.8, 0.85, 0.07, [0, 0, 0.76], col, { tex: 'planks' }); H.box('desk_drawers', 'wood', 0.5, 0.8, 0.72, [0.62, 0, 0.04], col, { tex: 'planks' }); H.box('desk_side', 'wood', 0.07, 0.8, 0.76, [-0.85, 0, 0], col); if (p.lamp !== false) { H.cyl('desk_lamp_stand', 'metal', 0.04, 0.4, [-0.6, 0.2, 0.83], '#2f4a3a', { seg: 8 }); H.cone('desk_lamp_shade', 'metal', 0.16, 0.16, [-0.6, 0.2, 1.18], '#2f6a4a', { seg: 12 }); H.ball('lamp_globe', 'lamp', 0.06, [-0.6, 0.2, 1.16], '#fff1c2', { material: glow('#fff1c2') }); const pl = new THREE.PointLight('#ffd890', 0.9, 3.5, 1.6); pl.position.copy(B2T(H.toPlan([-0.6, 0.1, 1.1]))); scene.add(pl); } if (p.papers !== false) for (let i = 0; i < 3; i++) H.box('desk_paper', 'paper', 0.3, 0.4, 0.01, [-0.1 + i * 0.12, -0.05, 0.835 + i * 0.005], '#f7ecd2', { rz: R(-0.3, 0.3) }); H.anchor(p.name, [0, -0.6, 0.8]); H.anchor(p.name + '_top', [0, 0, 0.83]); },
-    bench(H, p) { const len = p.len ?? 1.8; H.box('bench_seat', 'wood', len, 0.42, 0.07, [0, 0, 0.44], p.color || '#8a6a48', { tex: 'planks' }); for (const x of [-len / 2 + 0.15, len / 2 - 0.15]) H.box('bench_leg', 'wood', 0.08, 0.38, 0.44, [x, 0, 0], '#5a3e28'); H.anchor(p.name, [0, -0.5, 0.5]); },
+    table(H, p) { const w = p.w ?? 1.7, d = p.d ?? 0.95, h = p.h ?? 0.76, col = p.color || '#8a6a48'; H.box('table_top', 'wood', w, d, 0.08, [0, 0, h - 0.08], col, { tex: 'planks' }); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.box('table_leg', 'wood', 0.08, 0.08, h - 0.08, [sx * (w / 2 - 0.08), sy * (d / 2 - 0.08), 0], '#5a3e28'); H.anchor(p.name, [0, -d / 2 - 0.6, h]); H.anchor(p.name + '_top', [0, 0, h]); H.anchor(p.name + '_behind', [0, d / 2 + 0.45, 0]); },
+    chair(H, p) { const col = p.color || '#7a5a3e'; H.box('chair_seat', 'wood', 0.46, 0.46, 0.06, [0, 0, 0.44], col); H.box('chair_back', 'wood', 0.46, 0.06, 0.5, [0, 0.2, 0.5], col); for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.box('chair_leg', 'wood', 0.05, 0.05, 0.44, [sx * 0.19, sy * 0.19, 0], '#5a3e28'); H.anchor(p.name, [0, -0.4, 0.5]); H.anchor(p.name + '_sit', [0, -0.12, 0]); },
+    desk(H, p) { const col = p.color || '#7a4a2f'; H.box('desk_top', 'wood', 1.8, 0.85, 0.07, [0, 0, 0.76], col, { tex: 'planks' }); H.box('desk_drawers', 'wood', 0.5, 0.8, 0.72, [0.62, 0, 0.04], col, { tex: 'planks' }); H.box('desk_side', 'wood', 0.07, 0.8, 0.76, [-0.85, 0, 0], col); if (p.lamp !== false) { H.cyl('desk_lamp_stand', 'metal', 0.04, 0.4, [-0.6, 0.2, 0.83], '#2f4a3a', { seg: 8 }); H.cone('desk_lamp_shade', 'metal', 0.16, 0.16, [-0.6, 0.2, 1.18], '#2f6a4a', { seg: 12 }); H.ball('lamp_globe', 'lamp', 0.06, [-0.6, 0.2, 1.16], '#fff1c2', { material: glow('#fff1c2') }); const pl = new THREE.PointLight('#ffd890', 0.9, 3.5, 1.6); pl.position.copy(B2T(H.toPlan([-0.6, 0.1, 1.1]))); scene.add(pl); } if (p.papers !== false) for (let i = 0; i < 3; i++) H.box('desk_paper', 'paper', 0.3, 0.4, 0.01, [-0.1 + i * 0.12, -0.05, 0.835 + i * 0.005], '#f7ecd2', { rz: R(-0.3, 0.3) }); H.anchor(p.name, [0, -0.6, 0.8]); H.anchor(p.name + '_top', [0, 0, 0.83]); H.anchor(p.name + '_behind', [0, 0.88, 0]); },
+    bench(H, p) { const len = p.len ?? 1.8; H.box('bench_seat', 'wood', len, 0.42, 0.07, [0, 0, 0.44], p.color || '#8a6a48', { tex: 'planks' }); for (const x of [-len / 2 + 0.15, len / 2 - 0.15]) H.box('bench_leg', 'wood', 0.08, 0.38, 0.44, [x, 0, 0], '#5a3e28'); H.anchor(p.name, [0, -0.5, 0.5]); H.anchor(p.name + '_sit', [0, -0.1, 0]); },
     bunk(H, p) {        // two-level wooden bunk bed with blankets
       const col = p.color || '#7a5a3e', bl = p.blanket || '#6a6a5a';
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H.box('bunk_post', 'wood', 0.08, 0.08, 1.9, [sx * 0.95, sy * 0.42, 0], col);
@@ -516,7 +744,7 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
     clock(H, p) { const z = p.zz ?? 2.2; H.cyl('clock_face', 'metal', 0.3, 0.06, [0, -0.03, z], '#f5f0e2', { axis: 'y', seg: 20 }); H.box('clock_hand', 'metal', 0.02, 0.02, 0.2, [0, -0.08, z], '#1a1a1a'); H.box('clock_hand', 'metal', 0.15, 0.02, 0.02, [0.07, -0.08, z], '#1a1a1a'); H.anchor(p.name, [0, -0.6, z]); },
     rug(H, p) { const m = H.plane('rug', 'cloth', p.w ?? 3, p.d ?? 2, [0, 0, 0.012], toon(p.color || '#8a3a3a'), { flat: true }); m.receiveShadow = true; },
     mat(H, p) { const m = H.plane('sleeping_mat', 'cloth', p.w ?? 1.9, p.d ?? 0.9, [0, 0, 0.014], mat('#c9b06a', 'bamboo', [2, 1]), { flat: true }); m.receiveShadow = true; H.anchor(p.name, [0, -0.6, 0.1]); },
-    counter(H, p) { const w = p.w ?? 3.6; H.box('counter_body', 'wood', w, 0.8, 0.95, [0, 0, 0], p.color || '#8a6a48', { tex: 'planks' }); H.box('counter_top', 'stone', w + 0.15, 0.9, 0.06, [0, 0, 0.95], '#5a4a3a'); H.anchor(p.name, [0, -0.8, 1.0]); H.anchor(p.name + '_top', [0, 0, 1.0]); },
+    counter(H, p) { const w = p.w ?? 3.6; H.box('counter_body', 'wood', w, 0.8, 0.95, [0, 0, 0], p.color || '#8a6a48', { tex: 'planks' }); H.box('counter_top', 'stone', w + 0.15, 0.9, 0.06, [0, 0, 0.95], '#5a4a3a'); H.anchor(p.name, [0, -0.8, 1.0]); H.anchor(p.name + '_top', [0, 0, 1.0]); H.anchor(p.name + '_behind', [0, 0.9, 0]); },
     printing_press(H, p) { const col = p.color || '#3a3a40'; H.box('press_base', 'metal', 1.6, 1.0, 0.9, [0, 0, 0], col); H.box('press_frame', 'metal', 0.15, 0.9, 1.2, [-0.7, 0, 0.9], col); H.box('press_frame', 'metal', 0.15, 0.9, 1.2, [0.7, 0, 0.9], col); H.box('press_top', 'metal', 1.6, 0.9, 0.2, [0, 0, 2.0], col); H.cyl('press_screw', 'metal', 0.06, 0.8, [0, 0, 1.2], '#8a8a8a', { seg: 8 }); H.cyl('press_wheel', 'metal', 0.45, 0.06, [0, -0.5, 1.6], '#8a2a2a', { axis: 'y', seg: 16 }); H.box('press_paper', 'paper', 0.9, 0.6, 0.02, [0, -0.1, 0.9], '#f7ecd2'); H.anchor(p.name, [0, -1, 1.0]); },
     typewriter(H, p) { const z = p.z0 ?? 0; H.box('typewriter', 'metal', 0.42, 0.32, 0.12, [0, 0, z], '#2a2a2a'); H.box('typewriter_paper', 'paper', 0.25, 0.02, 0.22, [0, 0.12, z + 0.12], '#f7ecd2'); H.anchor(p.name, [0, -0.4, z + 0.1]); },
     radio(H, p) { const z = p.z0 ?? 0; H.box('radio', 'wood', 0.5, 0.25, 0.35, [0, 0, z], '#6a4a30'); H.cyl('radio_dial', 'metal', 0.06, 0.02, [0.12, -0.13, z + 0.17], '#e8d6a8', { axis: 'y' }); H.box('radio_grill', 'cloth', 0.22, 0.02, 0.2, [-0.1, -0.13, z + 0.08], '#c9b38a'); H.anchor(p.name, [0, -0.5, z + 0.2]); },
@@ -529,7 +757,7 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       const pl = new THREE.PointLight('#ffc070', 1.0, 4, 1.6); pl.position.copy(B2T(H.toPlan([0, -0.4, 1.5]))); scene.add(pl);
       H.anchor(p.name, [0, -0.9, 1.2]);
     },
-    throne(H, p) { const col = p.color || '#b8262e'; H.box('throne_seat', 'wood', 1.2, 0.9, 0.55, [0, 0, 0], '#c9a64a'); H.box('throne_cushion', 'cloth', 1.0, 0.8, 0.12, [0, 0, 0.55], col); H.box('throne_back', 'wood', 1.2, 0.2, 1.6, [0, 0.4, 0.55], '#c9a64a'); H.box('throne_back_in', 'cloth', 0.9, 0.05, 1.3, [0, 0.29, 0.7], col); H.anchor(p.name, [0, -1.0, 0.9]); },
+    throne(H, p) { const col = p.color || '#b8262e'; H.box('throne_seat', 'wood', 1.2, 0.9, 0.55, [0, 0, 0], '#c9a64a'); H.box('throne_cushion', 'cloth', 1.0, 0.8, 0.12, [0, 0, 0.55], col); H.box('throne_back', 'wood', 1.2, 0.2, 1.6, [0, 0.4, 0.55], '#c9a64a'); H.box('throne_back_in', 'cloth', 0.9, 0.05, 1.3, [0, 0.29, 0.7], col); H.anchor(p.name, [0, -1.0, 0.9]); H.anchor(p.name + '_sit', [0, -0.2, 0]); },
     // ============ props (small things; give z0 = table height to stand them on a table)
     board_game(H, p) {  // a square board game: coloured property strips round the edge, centre panel, tokens and two dice
       const s = p.size ?? 0.6, z = p.z0 ?? 0, c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
@@ -699,9 +927,15 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       for (let i = 0; i < 10; i++) H.ball('tunnel_leaf', 'foliage', 0.12, [R(-0.9, 0.9), R(-0.9, 0.9), 0.03], ['#6f8a3a', '#8a7a3a', '#5a7030'][i % 3], { sz: [1.4, 1, 0.2], seg: 6, seg2: 4, cast: false });
       H.anchor(p.name, [0, -0.8, 0.2]);
     },
-    coc_bach_dang(H, p) { // wooden stakes in the river (Bach Dang): sharp poles leaning towards the enemy
-      const n = p.n ?? 18, wd = p.w ?? 10; for (let i = 0; i < n; i++) { const x = -wd / 2 + (i + rnd()) * wd / n, y = R(-0.8, 0.8); const s = H.cone('stake', 'wood', 0.13, R(1.6, 2.6), [x, y, -0.4], '#6a4a30', { seg: 6 }); s.rotation.z = R(-0.15, 0.15); s.rotation.x = R(0.25, 0.45); }
-      H.anchor(p.name, [0, -2.0, 0.8]);
+    coc_bach_dang(H, p) { // a field of iron-tipped wooden stakes across a river (Bach Dang): rows, leaning toward the enemy (lean +1 = toward +Y)
+      const n = p.n ?? 30, w = p.w ?? 12, rows = p.rows ?? 3, dep = p.depth ?? 2.4, ln = p.lean ?? 1, per = Math.ceil(n / rows), sm = mat('#6a4a30'), tm = toon('#33363d');
+      for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
+        const x = -w / 2 + (i + R(0.2, 0.8)) * w / per, y = -dep / 2 + r * dep / Math.max(1, rows - 1) + R(-0.3, 0.3), h = R(2.0, 3.0);
+        const g = new THREE.Group(); g.position.copy(B2T([x, y, -1.1])); g.rotation.x = -ln * R(0.35, 0.6); g.rotation.z = R(-0.15, 0.15); H.grp.add(g);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, h, 7), sm); st.position.y = h / 2; st.name = 'stake'; st.userData.role = 'wood'; st.castShadow = st.receiveShadow = true; g.add(st);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.5, 7), tm); tip.position.y = h + 0.24; tip.name = 'stake_tip'; tip.userData.role = 'metal'; tip.castShadow = true; g.add(tip);
+      }
+      H.anchor(p.name, [0, -dep, 0.6]);
     },
     pho_hanoi(H, p) {    // a row of narrow 1940s shophouses: yellow plaster, green shutters, balconies, tiled roofs, shop signs
       const n = p.n ?? 4, cols = ['#e8c86a', '#e2b860', '#d8c08a', '#e8d090']; const signs = p.signs || [];
@@ -734,15 +968,29 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       // p.points = [{name, lon, lat}] (resolved by tools/compile.py from kit/gazetteer.json), p.route = [indexes into points]
       const w = p.w ?? 4.2, d = p.d ?? 3.0, z = p.z0 ?? 0.02, pts = p.points || [], route = p.route || pts.map((_, i) => i);
       const lons = pts.map(q => q.lon), lats = pts.map(q => q.lat);
-      const lat0 = lats.length ? Math.min(...lats) : 0, lat1 = lats.length ? Math.max(...lats) : 1, lon0 = lons.length ? Math.min(...lons) : 0, lon1 = lons.length ? Math.max(...lons) : 1;
+      const VB = p.view;   // [lon0, lat0, lon1, lat1]: the area the paper shows (the compiler sets it with the era map)
+      const lat0 = VB ? VB[1] : lats.length ? Math.min(...lats) : 0, lat1 = VB ? VB[3] : lats.length ? Math.max(...lats) : 1, lon0 = VB ? VB[0] : lons.length ? Math.min(...lons) : 0, lon1 = VB ? VB[2] : lons.length ? Math.max(...lons) : 1;
       const cosl = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), sx = Math.max(0.5, (lon1 - lon0) * cosl), sy = Math.max(0.5, lat1 - lat0);
-      const k = Math.min(w * 0.72 / sx, d * 0.66 / sy), cx = (lon0 + lon1) / 2, cy = (lat0 + lat1) / 2;
-      const xy = q => [(q.lon - cx) * cosl * k, (q.lat - cy) * k - d * 0.04];
+      const k = VB ? Math.min(w * 0.94 / sx, d * 0.94 / sy) : Math.min(w * 0.72 / sx, d * 0.66 / sy), cx = (lon0 + lon1) / 2, cy = (lat0 + lat1) / 2;
+      const xy = q => [(q.lon - cx) * cosl * k, (q.lat - cy) * k - (VB ? 0 : d * 0.04)];
       const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * d / w); const g = c.getContext('2d'), CW = c.width, CH = c.height;
       const toC = ([x, y]) => [(x / w + 0.5) * CW, (0.5 - y / d) * CH];
       g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, CW, CH);
       for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${150 + rnd() * 40},${120 + rnd() * 30},${70 + rnd() * 30},${0.05 + rnd() * 0.07})`; g.beginPath(); g.ellipse(rnd() * CW, rnd() * CH, 20 + rnd() * 90, 14 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
       const vg = g.createRadialGradient(CW / 2, CH / 2, CH * 0.3, CW / 2, CH / 2, CW * 0.75); vg.addColorStop(0, 'rgba(90,60,30,0)'); vg.addColorStop(1, 'rgba(90,60,30,0.45)'); g.fillStyle = vg; g.fillRect(0, 0, CW, CH);
+      // real geography (p.geo from tools/compile.py: the era's world map and rivers cut to the view): sea, land, coast, borders, rivers, names
+      if (p.geo) { const G0 = p.geo, P2 = ([lo, la]) => toC(xy({ lon: lo, lat: la })), ringPath = (ring) => { ring.forEach((q, i) => { const [x, y] = P2(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+        g.fillStyle = 'rgba(96,140,150,0.42)'; g.fillRect(0, 0, CW, CH);
+        for (let i = 0; i < 260; i++) { g.strokeStyle = 'rgba(40,80,95,0.18)'; g.lineWidth = 2; const x = rnd() * CW, y = rnd() * CH; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 9, y - 6, x + 18, y); g.stroke(); }
+        g.lineJoin = 'round';
+        for (const L of G0.land || []) { g.beginPath(); for (const r of L.rings) ringPath(r); g.strokeStyle = '#5a3e22'; g.lineWidth = 7; g.stroke(); }   // the coast: a thick line under the land, only its sea half shows
+        for (const L of G0.land || []) { g.beginPath(); for (const r of L.rings) ringPath(r); g.fillStyle = L.fill || '#ecdfbd'; g.fill('evenodd'); }
+        for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(${150 + rnd() * 40},${120 + rnd() * 30},${70 + rnd() * 30},0.05)`; g.beginPath(); g.ellipse(rnd() * CW, rnd() * CH, 20 + rnd() * 90, 14 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+        for (const r of G0.lakes || []) { g.beginPath(); ringPath(r); g.fillStyle = '#a9c4c6'; g.fill(); g.strokeStyle = '#3f7896'; g.lineWidth = 2; g.stroke(); }
+        if (G0.borders !== false) { g.save(); g.setLineDash([12, 9]); g.strokeStyle = 'rgba(122,42,26,0.6)'; g.lineWidth = 2.6; for (const L of G0.land || []) { g.beginPath(); for (const r of L.rings) ringPath(r); g.stroke(); } g.restore(); }
+        g.strokeStyle = '#3f7896'; g.lineWidth = 2.6; for (const r of G0.rivers || []) { g.beginPath(); r.forEach((q, i) => { const [x, y] = P2(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+        for (const lb of G0.labels || []) { const [x, y] = P2([lb.lon, lb.lat]); g.save(); g.font = `bold ${lb.size || 44}px Georgia, serif`; g.textAlign = 'center'; g.fillStyle = lb.color || 'rgba(110,60,30,0.6)'; if (g.letterSpacing !== undefined) g.letterSpacing = '6px'; g.fillText(lb.text, x, y); g.restore(); }
+      }
       const step = sx > 40 ? 10 : sx > 12 ? 5 : sx > 4 ? 2 : 1; g.strokeStyle = 'rgba(90,70,40,0.35)'; g.lineWidth = 1.5;
       for (let lo = Math.ceil((cx - w / 2 / k / cosl) / step) * step; lo < cx + w / 2 / k / cosl; lo += step) { const [x0] = toC(xy({ lon: lo, lat: cy })); g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, CH); g.stroke(); }
       for (let la = Math.ceil((cy - d / 2 / k) / step) * step; la < cy + d / 2 / k; la += step) { const [, y0] = toC(xy({ lon: cx, lat: la })); g.beginPath(); g.moveTo(0, y0); g.lineTo(CW, y0); g.stroke(); }
@@ -750,8 +998,10 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
       const rx = CW - 110, ry = CH - 110; g.fillStyle = '#5a3e22'; g.beginPath(); g.moveTo(rx, ry - 60); g.lineTo(rx + 14, ry); g.lineTo(rx, ry + 60); g.lineTo(rx - 14, ry); g.closePath(); g.fill(); g.beginPath(); g.moveTo(rx - 60, ry); g.lineTo(rx, ry + 14); g.lineTo(rx + 60, ry); g.lineTo(rx, ry - 14); g.closePath(); g.fill(); g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('N', rx, ry - 70);
       if (p.title) { g.fillStyle = '#7a2a1a'; g.fillRect(CW * 0.2, 44, CW * 0.6, 64); g.fillStyle = '#f7ecd2'; g.font = 'bold 40px Arial'; g.fillText(p.title, CW / 2, 90); }
       const taken = [];                                   // labels step aside when two places are close: above, below, right, left
-      pts.forEach(q => { const [x, y] = toC(xy(q)); g.fillStyle = '#c23d33'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a1a10'; g.stroke(); });
-      pts.forEach(q => { const [x, y] = toC(xy(q)), txt = q.label || q.name; g.font = 'bold 34px Arial'; const tw = g.measureText(txt).width;
+      const useIcons = (p.marker || 'none') !== 'none' && p.icons !== false && route.length >= 2;
+      if (useIcons) { const [ex, ey] = toC(xy(pts[route[route.length - 1]])), iw = (p.icon_size ?? 0.36) / 3 * CW, ih = iw * 0.75; taken.push([ex - iw * 0.6, ey - ih * 1.25, ex + iw * 0.6, ey + ih * 0.2]); }   // the icons park here: labels step aside
+      pts.filter(q => !String(q.name).startsWith('~')).forEach(q => { const [x, y] = toC(xy(q)); g.fillStyle = '#c23d33'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a1a10'; g.stroke(); });
+      pts.filter(q => !String(q.name).startsWith('~')).forEach(q => { const [x, y] = toC(xy(q)), txt = q.label || q.name; g.font = 'bold 34px Arial'; const tw = g.measureText(txt).width;
         const tries = [[0, -24, 'center'], [0, 52, 'center'], [22, 12, 'left'], [-22, 12, 'right']];
         let pick = tries[0];
         for (const tr of tries) { const bx0 = tr[2] === 'center' ? x + tr[0] - tw / 2 : tr[2] === 'left' ? x + tr[0] : x + tr[0] - tw, by0 = y + tr[1] - 30;
@@ -776,6 +1026,26 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
         const t0 = p.t0, t1 = p.t1;
         updaters.push((f, tt) => { let u = 1; if (t0 != null && t1 != null && t1 > t0) { u = Math.min(1, Math.max(0, (tt - t0) / (t1 - t0))); u = u * u * (3 - 2 * u); }
           tube.setDrawRange(0, Math.max(6, Math.floor(full * u / 6) * 6)); const q = curve.getPointAt(Math.max(0.001, u)), tg = curve.getTangentAt(Math.max(0.001, u)); mk.position.set(q.x, q.y + (kind === 'plane' ? 0.08 : 0), q.z); mk.rotation.y = Math.atan2(-tg.z, tg.x); });
+        if (useIcons) {  // flat picture icons ride the route (readable from the straight-down map camera); count = a fleet, a convoy, an army
+          const ic = document.createElement('canvas'); ic.width = 160; ic.height = 120; { const q = ic.getContext('2d'), fc = p.color || '#c23d33'; q.lineJoin = 'round'; q.lineCap = 'round'; q.strokeStyle = '#2a1a10'; q.lineWidth = 6;
+            const poly = (pp, col) => { q.fillStyle = col; q.beginPath(); pp.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.fill(); q.stroke(); };
+            const wheel = (x, y, r) => { q.fillStyle = '#2a2a2a'; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); q.stroke(); };
+            if (kind === 'ship') { poly([[70, 14], [112, 22], [108, 78], [66, 80]], p.icon_sail || '#b0643a'); poly([[36, 34], [64, 38], [62, 80], [34, 80]], p.icon_sail || '#b0643a'); poly([[6, 74], [154, 80], [132, 108], [28, 108]], p.icon_hull || '#5a3a22'); poly([[70, 14], [70, 2], [92, 8]], fc); }
+            else if (kind === 'steamship') { poly([[8, 70], [152, 70], [134, 104], [26, 104]], p.icon_hull || '#4a4e58'); poly([[48, 46], [112, 46], [112, 70], [48, 70]], '#e8e4da'); poly([[68, 18], [86, 18], [86, 46], [68, 46]], fc); }
+            else if (kind === 'plane') { poly([[10, 58], [130, 50], [152, 60], [130, 70], [10, 66]], p.icon_hull || '#6a7a5a'); poly([[60, 60], [96, 60], [70, 100], [52, 100]], p.icon_hull || '#6a7a5a'); poly([[12, 58], [30, 30], [40, 30], [34, 60]], p.icon_hull || '#6a7a5a'); q.beginPath(); q.moveTo(154, 40); q.lineTo(154, 80); q.stroke(); }
+            else if (kind === 'truck') { poly([[10, 40], [100, 40], [100, 92], [10, 92]], p.icon_hull || '#5a6040'); poly([[104, 56], [140, 56], [150, 74], [150, 92], [104, 92]], p.icon_hull || '#5a6040'); wheel(34, 96, 13); wheel(80, 96, 13); wheel(128, 96, 13); }
+            else if (kind === 'tank') { poly([[12, 70], [148, 70], [138, 104], [22, 104]], '#3a3a36'); poly([[20, 52], [140, 52], [148, 72], [12, 72]], p.icon_hull || '#5f6648'); poly([[50, 30], [104, 30], [112, 52], [44, 52]], p.icon_hull || '#5f6648'); q.beginPath(); q.moveTo(110, 40); q.lineTo(156, 40); q.stroke(); }
+            else if (kind === 'train') { poly([[60, 36], [150, 36], [150, 92], [60, 92]], p.icon_hull || '#2a2a30'); poly([[10, 50], [60, 50], [60, 92], [10, 92]], '#7a3a2a'); poly([[122, 14], [138, 14], [138, 36], [122, 36]], '#1a1a1a'); wheel(30, 98, 11); wheel(82, 98, 12); wheel(128, 98, 12); }
+            else { const man = (x, col) => { q.fillStyle = col; q.beginPath(); q.arc(x, 40, 13, 0, 7); q.fill(); q.stroke(); poly([[x - 12, 56], [x + 12, 56], [x + 12, 92], [x - 12, 92]], col); q.beginPath(); q.moveTo(x - 6, 92); q.lineTo(x - 8, 112); q.moveTo(x + 6, 92); q.lineTo(x + 8, 112); q.stroke(); };
+              if (kind === 'army') { man(40, p.icon_hull || '#6a5a3a'); man(80, p.icon_hull || '#6a5a3a'); man(120, p.icon_hull || '#6a5a3a'); q.beginPath(); q.moveTo(140, 110); q.lineTo(140, 10); q.stroke(); poly([[140, 10], [158, 18], [140, 28]], fc); } else man(80, p.icon_hull || '#8a6a4a'); } }
+          const itx = new THREE.CanvasTexture(ic); itx.colorSpace = THREE.SRGBColorSpace; const n = Math.max(1, p.count ?? 1), isz = (p.icon_size ?? 0.36) * w / 3, icons = [];
+          for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(isz, isz * 0.75), new THREE.MeshBasicMaterial({ map: itx, transparent: true, alphaTest: 0.3, toneMapped: false, side: THREE.DoubleSide })); if (!p.wall) m.rotation.x = -Math.PI / 2; m.name = 'map_icon'; m.userData.noExport = true; H.grp.add(m); icons.push(m); }
+          mk.visible = false; const gap = n > 1 ? Math.min(0.06, 0.3 / (n - 1)) : 0;
+          updaters.push((f, tt) => { let u = 1; if (t0 != null && t1 != null && t1 > t0) { u = Math.min(1, Math.max(0, (tt - t0) / (t1 - t0))); u = u * u * (3 - 2 * u); }
+            icons.forEach((m, i) => { const ui = u - i * gap; m.visible = ui > 0.004; const uu = Math.max(0.001, Math.min(1, ui)), q = curve.getPointAt(uu), tg = curve.getTangentAt(uu), off = (i % 2 ? 1 : -1) * Math.min(i, 2) * isz * 0.32;
+              if (p.wall) m.position.set(q.x - tg.y * off, q.y + tg.x * off + isz * 0.3, q.z + 0.01 * (i + 1)); else m.position.set(q.x - tg.z * off, q.y + 0.012 + i * 0.002, q.z + tg.x * off - isz * 0.3);
+              m.scale.x = tg.x < 0 ? -1 : 1; }); });
+        }
         const end = curve.getPointAt(1); H.anchor(p.name + '_end', [end.x, -end.z, end.y]);
       }
       H.anchor(p.name, [0, 0, p.wall ? (p.zz ?? 1.0) + d / 2 : z]);
@@ -796,20 +1066,30 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
 
   // ------------------------------------------------------------------ build the items
   const unknown = [];
-  for (const it0 of layout.items || []) {
+  for (const it0 of expandScatter(layout.items || [])) {
     const kind = it0.kind, fn = MAKERS[kind];
     if (!fn) { unknown.push(kind); continue; }
-    counts[kind] = (counts[kind] || 0) + 1;
-    const name = it0.id || (counts[kind] > 1 ? kind + '_' + counts[kind] : kind);
+    const scen = !!it0.scenery;
+    if (!scen) counts[kind] = (counts[kind] || 0) + 1;
+    const name = scen ? '__scenery' : (it0.id || (counts[kind] > 1 ? kind + '_' + counts[kind] : kind));
     const H = item(it0, kind); const p = P(it0, { name });
     if (it0.color && !p.color) p.color = it0.color;
     fn(H, p);
+    if (it0.anim || it0.bob) animate(H.grp, it0);
+    events(H, it0);
+    if (scen) {     // set dressing: no anchors, no camera box, no shadow; remembered for the lens test
+      for (const k of Object.keys(anchors)) if (k.startsWith('__scenery')) delete anchors[k];
+      H.grp.traverse(o => { if (o.isMesh) o.castShadow = false; }); H.grp.updateMatrixWorld(true); const sb = new THREE.Box3().setFromObject(H.grp);
+      if (!sb.isEmpty()) { const c = sb.getCenter(new THREE.Vector3()), sz = sb.getSize(new THREE.Vector3()); SCN.push({ grp: H.grp, c: [c.x, -c.z, c.y], r: Math.max(0.3, 0.5 * Math.hypot(sz.x, sz.z)) }); }
+      continue;
+    }
     if (!(name in anchors)) H.anchor(name, [0, -0.6, 0.6]);
     // bounding box in plan coordinates: the compiler aims object inserts at its centre and sizes the shot from it
-    H.grp.updateMatrixWorld(true); const bb = new THREE.Box3();
-    H.grp.traverse(o => { if (o.isMesh && !o.userData.noExport) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+    H.grp.updateMatrixWorld(true); const bb = new THREE.Box3(), sb = new THREE.Box3();   // sb = the solid part at body height (no thin posts, no awnings or roofs above the head)
+    H.grp.traverse(o => { if (o.isMesh && !o.userData.noExport) { o.geometry.computeBoundingBox(); const mb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); bb.union(mb); const ms = mb.getSize(new THREE.Vector3()); if (ms.x * ms.z >= 0.02 && mb.min.y < 1.8) sb.union(mb); } });
     if (!bb.isEmpty()) { const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3()); const r3 = v => Math.round(v * 1000) / 1000;
-      boxes[name] = { c: [r3(c.x), r3(-c.z), r3(c.y)], s: [r3(s.x), r3(s.z), r3(s.y)], kind }; }
+      boxes[name] = { c: [r3(c.x), r3(-c.z), r3(c.y)], s: [r3(s.x), r3(s.z), r3(s.y)], kind };
+      if (!sb.isEmpty()) { const c2 = sb.getCenter(new THREE.Vector3()), s2 = sb.getSize(new THREE.Vector3()); boxes[name].sb = { c: [r3(c2.x), r3(-c2.z), r3(c2.y)], s: [r3(s2.x), r3(s2.z), r3(s2.y)] }; } }
   }
   if (unknown.length) console.warn('story_kit: unknown item kinds (see catalog/PLACES.md): ' + [...new Set(unknown)].join(', '));
 
@@ -829,13 +1109,36 @@ export function buildStage(THREE, scene, film, ctx, layout = {}) {
     });
   }
 
+  // ------------------------------------------------------------------ far layers and haze (depth: far things fade into the horizon)
+  if (outdoor) {
+    const FAR = Array.isArray(layout.far) ? layout.far : layout.far ? [layout.far] : [];
+    if (FAR.length) { const g1 = item({ at: [0, 0] }, 'far');
+      const ringA = (n, r0, r1, a0 = -1.3, a1 = 1.3) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + rnd() * 0.7) / n, r = R(r0, r1); return [Math.sin(a) * r, Math.cos(a) * r]; });
+      for (const f of FAR) {
+        if (f === 'karst') for (const [x, y] of ringA(20, 80, 140)) karst(g1, [x, y], R(12, 28), R(5, 10));
+        else if (f === 'treeline') for (const [x, y] of ringA(110, 34, 48)) { const r = R(2.4, 4.4); g1.ball('far_tree', 'foliage', r, [x, y, r * R(0.8, 1.3)], ['#4a7342', '#557d48', '#3f6a3a', '#5f8a4e'][Math.floor(rnd() * 4)], { seg: 8, seg2: 6, cast: false, recv: false }); }
+        else if (f === 'palms') for (const [x, y] of ringA(46, 28, 46)) pine(g1, [x, y], R(6, 10), '#4a7a3a', false, 'palm');
+        else if (f === 'village') for (const [x, y] of ringA(14, 30, 44)) { g1.box('far_house', 'wood', 4, 3, 2.2, [x, y, 0], '#b89a6a', { cast: false, recv: false }); g1.gable('far_roof', 'roof', 4.6, 3.8, 1.8, [x, y, 2.2], '#8a7a4a', { cast: false, recv: false }); }
+        else console.warn(`story_kit: far layer '${f}' unknown (karst, treeline, palms, village)`);
+      } }
+  }
+  if (layout.haze != null && scene.fog) { const h = Math.max(0, Math.min(1, layout.haze)); scene.fog.near = 30 - 24 * h; scene.fog.far = 260 - 205 * h; if (layout.haze_color) scene.fog.color.set(layout.haze_color); }
+
   // ------------------------------------------------------------------ stage spots (where actors stand) - always present
   const SP = layout.spots || {};
   const spots = { center: [0, 0.6, 0], left: [-1.5, 1.2, 0], right: [1.5, 1.2, 0], back: [0, 2.6, 0], back_left: [-2.2, 2.8, 0], back_right: [2.2, 2.8, 0], front_left: [-1.1, -0.1, 0], front_right: [1.1, -0.1, 0], far: [0, 6, 0], ...SP };
   for (const [k, v] of Object.entries(spots)) anchors['spot_' + k] = v;
   anchors.center = anchors.center || [0, 0.6, 0];
 
-  return { anchors, boxes, update: (f, t) => { for (const u of updaters) u(f, t); } };
+  // set dressing never sits on the lens or between the lens and what the shot looks at: it hides for that frame
+  updaters.push((f, t, RR) => {
+    const c = RR && RR.cam && RR.cam[f]; if (!c || !SCN.length) return; const Pc = c.pos, A = c.aim;
+    const dx = A[0] - Pc[0], dy = A[1] - Pc[1], dz = A[2] - Pc[2], D = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, near = Math.max(2.5, 0.35 * D), cone = Math.atan(0.13);
+    for (const sc of SCN) { const ex = sc.c[0] - Pc[0], ey = sc.c[1] - Pc[1], ez = sc.c[2] - Pc[2], d = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6; let hide = d < sc.r + near;
+      if (!hide && d < D) { const cosA = (ex * dx + ey * dy + ez * dz) / (d * D); hide = Math.acos(Math.max(-1, Math.min(1, cosA))) < cone + Math.asin(Math.min(1, sc.r / d)); }
+      sc.grp.visible = !hide; }
+  });
+  return { anchors, boxes, update: (f, t, RR) => { for (const u of updaters) u(f, t, RR); } };
 }
 
 export const KIT_VERSION = 1;

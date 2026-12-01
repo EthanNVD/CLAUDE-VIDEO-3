@@ -22,6 +22,11 @@ cards, compile, then `review --beats <numbers>`.
 6. **Variety.** The beat differs from the one before (place, frame, side or move). Over a sheet: a mix of wide, medium,
    close, object.
 7. **Continuity.** Same people keep the same looks; a thing that was given/broken/opened stays so.
+8. **Nothing cuts a person.** No desk, counter, stall, chair back, tree or other person crosses a body or a face; nobody
+   stands half inside a thing; two cards never merge into one shape (pictures: `playbook/10-mistakes.md`).
+9. **Full and big enough.** The place is dressed (trees, reeds, far mountains, haze - never an empty ground with 3
+   things); a big moment (an army, a fleet, a market) looks big (`extras`, `troops`, `scatter`, a `B` or `P` shot).
+10. **Moving things move on their words.** A boat arrives, crashes, burns, sinks on the words that say so.
 
 ## Common fixes
 | you see | fix in the card |
@@ -33,5 +38,12 @@ cards, compile, then `review --beats <numbers>`.
 | the picture is dark | a brighter `light` for the beat (`night` -> `moonlight`), or add `lantern`/`lamp_post`/`campfire` items |
 | nothing moves | add a `move`, a face change, a pose change or a walk (`to`) |
 | the same picture three times | split the people across beats, change place/side/frame, add an `O` insert |
+| a desk / counter / stall slices a body or a face | the person stands inside it: `"<id>_behind"` (behind) or `"<id>"` (in front); frame `M` |
+| a chair back covers a seated person | chair `"rot": 0`, the person on `"<chair>_sit"` with `"pose": "sit_chair"` |
+| two people (or a person and an animal) melt into one shape | different spots: people 0.6 m apart, a person and a buffalo/horse 1.6 m |
+| the place looks empty / small | `scatter` trees, reeds, rocks; `far` layers; `haze`; `extras` behind the heroes; `troops` far away |
+| a boat or a vehicle in a battle is hidden behind other things | `B` (battle view) of the thing at the centre of the action |
+| a tree or a flag fills the frame | set dressing hides by itself; if it is a story item, move it away from the camera side (Y < -1) |
+| a map route crosses land | add `~` way-points in the sea (`playbook/03-preproduction.md` §4) |
 
 When every sheet passes: sound and video (`07-sound-video.md`).

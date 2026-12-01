@@ -60,6 +60,7 @@ FRAMINGS = {
     "O": {"k": None, "what": "object insert: close on a THING (a board, a letter, a map, a parcel) - its box decides the distance"},
     "P": {"k": None, "what": "place: wide establishing view of a place or a big thing (camp, palace, ship)"},
     "A": {"k": None, "what": "aerial: high above, looking down on a place - the whole camp, a map-like view"},
+    "B": {"k": None, "what": "battle view: high three-quarter view over a big scene (a river battle, an army, a fleet) - nothing hides behind anything"},
 }
 
 # moves: how the camera ARRIVES at the shot's framing (it lands on the shot's "on" word)

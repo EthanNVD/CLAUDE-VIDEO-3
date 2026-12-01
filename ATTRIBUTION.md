@@ -19,6 +19,12 @@ This repository builds on two public projects. Their licences and the parts used
 - Used as design reference only (render-by-frame pipeline, loudness mastering, language-aware captions, review sheets). No
   doc text of lemo-opuscar is copied into this repository; its clone lives in `_upstream/` (git-ignored, local only).
 
+## Era maps (`kit/maps/`)
+- `world_<year>.json`: historical country borders from **aourednik/historical-basemaps**
+  (https://github.com/aourednik/historical-basemaps), licence **GPL-3.0**, as prepared in the owner's repo youtubeclaude-video-2.
+  The files are used as data (unchanged); the GPL-3.0 terms apply to them.
+- `physical.json`: rivers and lakes from **Natural Earth** (ne_10m_rivers_lake_centerlines, ne_50m_lakes), public domain.
+
 ## three.js
 - `engine/templates/threejs_film/vendor/three.module.js` - MIT, see `engine/templates/threejs_film/vendor/LICENSE_three.txt`.
 

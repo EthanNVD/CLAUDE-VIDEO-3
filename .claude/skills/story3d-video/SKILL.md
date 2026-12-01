@@ -25,9 +25,18 @@ python tools/make.py projects/<slug> video            # out/<slug>.mp4  (--rende
 #   out/youtube.md                                                                 playbook/08-youtube.md
 ```
 
+## Make it full, make it big, make it move
+- Dress every outdoor place: `scatter` rows of trees/reeds/palms, `far` layers (karst, tree line), `haze` (`catalog/PLACES.md`).
+- A crowd near the heroes = a beat's `extras` (one look, up to 40); far away = the item `troops`.
+- Things move and change on the words with a beat's `things` (a fleet sails in, crashes, burns); big scenes use the `B` shot.
+- Maps: `"era"` draws the real coasts and countries of that time; `~` way-points keep a sea route on the water.
+
 ## Never
 - write coordinates, frame numbers or engine JSON - the compiler does it;
 - skip reading the whole transcript, the preview sheets or the review sheets;
+- put a person INSIDE a desk, counter, stall, chair or vehicle, turn a chair's back to the camera, or put two people (or a person
+  and an animal) on one spot - use `"<id>_behind"`, `"<id>_sit"` + `sit_chair`, separate spots (`playbook/10-mistakes.md`);
+- ignore a compiler message: an ERROR stops the video, a WARNING is a wrong picture;
 - run two renders at once, upload/publish anything, or commit media.
 
 Talk to the user in Vietnamese. Captions and metadata follow the narration's language.

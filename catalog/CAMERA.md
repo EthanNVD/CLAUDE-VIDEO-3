@@ -14,6 +14,7 @@ Examples of the framings in a finished film: `catalog/examples/sheet_*.jpg` (the
 | `O` | object insert (longer lens) | the named THING: letter, map, board game, money, key, parcel | a thing id |
 | `P` | wide establishing, eye level | a place, or a big thing (gate, ship, tower) | `place` or a thing id |
 | `A` | aerial, high above looking down | the whole place: the camp, the city, the battlefield | `place` or a thing id |
+| `B` | battle view: high three-quarter view (5-12 m up, from far left / far right) | a big scene where things would hide each other at eye level: a river battle, a fleet, an army, a village from above | `place`, a thing id (best: the thing at the centre of the action), or people |
 
 Lenses are automatic (24 mm vertical people shots, 35 mm horizontal, 35-40 mm inserts). The compiler swings the camera
 round things that would block the view.
@@ -41,5 +42,9 @@ About half of the beats should have a move; the others rely on the cut and the g
 ## Special cases
 - **A map** (`of` = a `journey_map` item, frame `A`, `O` or `P`): the camera looks straight down (north up) or straight at a wall map,
   sized so the map fills the frame. Add `"move": "crane_down"` to come down onto it.
+- **People behind furniture**: the compiler checks every person's face; a desk, counter or chair in front of a face lifts the
+  camera a little, else warns. Frame people behind a desk `M`, never `L` (`playbook/10-mistakes.md`).
+- **Set dressing** (`scatter`, `far`) never blocks the lens: it hides on the frames where it would.
+- **Shots land in order**: a later shot's `on` word comes after the earlier one's (else the compiler warns and fixes it).
 - **Transitions** are beat fields, not shots: `"transition": "dip" | "iris" | "wipe" | "flash" | "steam" | "wheel"` draws over the
   cut into that beat (`playbook/04-beats.md`).
